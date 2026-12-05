@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuadernola Programación · HTML + CSS + JS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{
+  background:
+    radial-gradient(1600px 900px at 50% -15%, #2d3142 0%, transparent 60%),
+    radial-gradient(1500px 1000px at 50% 115%, #12141d 0%, transparent 60%),
+    #0b0c12;
+  display:flex;align-items:center;justify-content:center;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:#1e2029;
+}
+.book{
+  position:relative;border-radius:8px;
+  filter:drop-shadow(0 38px 65px rgba(0,0,0,.88)) drop-shadow(0 10px 22px rgba(0,0,0,.6));
+}
+.book-inner{
+  position:relative;width:100%;height:100%;
+  perspective:3400px;perspective-origin:50% 45%;transform-style:preserve-3d;
+}
+.half{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#fffefb}
+.half.left{
+  left:0;border-radius:8px 0 0 8px;
+  box-shadow:
+    inset -30px 0 44px -30px rgba(20,25,45,.42),
+    -2px 0 0 #ece8d8, -4px 0 0 #d8d2be, -6px 0 0 #fffdf5, -8px 0 10px rgba(0,0,0,.45);
+}
+.half.right{
+  right:0;border-radius:0 8px 8px 0;
+  box-shadow:
+    inset 30px 0 44px -30px rgba(20,25,45,.42),
+    2px 0 0 #ece8d8, 4px 0 0 #d8d2be, 6px 0 0 #fffdf5, 8px 0 10px rgba(0,0,0,.45);
+}
+/* Sombra dinámica proyectada sobre la página inferior al girar */
+.page-shadow{
+  position:absolute;top:0;bottom:0;width:45%;pointer-events:none;z-index:12;
+  opacity:0;transition:opacity .12s ease;
+}
+.page-shadow.right-side{
+  right:0;
+  background:linear-gradient(270deg, rgba(10,12,20,.34) 0%, rgba(10,12,20,.12) 45%, transparent 100%);
+}
+.page-shadow.left-side{
+  left:0;
+  background:linear-gradient(90deg, rgba(10,12,20,.34) 0%, rgba(10,12,20,.12) 45%, transparent 100%);
+}
+.spine{
+  position:absolute;top:0;left:50%;width:12px;height:100%;transform:translateX(-6px);
+  background:
+    repeating-linear-gradient(180deg,transparent 0 26px,rgba(80,90,120,.46) 26px 30px,transparent 30px 56px),
+    linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.9) 48%,rgba(0,0,0,.32));
+  z-index:15;pointer-events:none;box-shadow:0 0 16px rgba(0,0,0,.28);
+}
+.flip-sheet{
+  position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;
+  transform-style:preserve-3d;will-change:transform;z-index:22;visibility:hidden;
+}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;background:#fffefb}
+.face-front{
+  border-radius:0 8px 8px 0;
+  box-shadow:inset 32px 0 46px -28px rgba(20,25,45,.48), 6px 0 24px rgba(0,0,0,.25);
+}
+.face-back{
+  transform:rotateY(180deg);border-radius:8px 0 0 8px;
+  box-shadow:inset -32px 0 46px -28px rgba(20,25,45,.48), -6px 0 24px rgba(0,0,0,.25);
+}
+/* Reflejo y pliegue realista en el lomo/borde de la hoja que gira */
+.face-front::before,
+.face-back::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:25;
+  background:linear-gradient(
+    90deg,
+    rgba(255,255,255,.32) 0%,
+    rgba(255,255,255,.06) 8%,
+    rgba(0,0,0,.04) 55%,
+    rgba(0,0,0,.18) 100%
+  );
+}
+.page-wrap{
+  width:100%;height:100%;background-color:#fffefb;
+  background-image:
+    linear-gradient(90deg,transparent 3.1em,rgba(225,70,70,.24) 3.1em,rgba(225,70,70,.24) 3.24em,transparent 3.24em),
+    repeating-linear-gradient(180deg,transparent 0,transparent 1.68em,rgba(72,125,215,.13) 1.68em,rgba(72,125,215,.13) 1.74em);
+  position:relative;display:flex;flex-direction:column;
+}
+.page-wrap::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(1200px 800px at 82% 18%, rgba(255,235,160,.055), transparent 60%),
+    radial-gradient(1000px 800px at 8% 92%, rgba(170,195,255,.05), transparent 60%);
+  z-index:1;
+}
+.page-wrap.is-cover .running-head,.page-wrap.is-cover .running-foot{display:none}
+.page-wrap.is-cover{background-image:none}
+.running-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.85em 2.1em .42em 3.7em;font-size:.62em;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:#6c7388;
+  border-bottom:1px solid rgba(72,125,215,.22);
+  background:rgba(255,254,251,.9);flex-shrink:0;position:relative;z-index:2;
+}
+.running-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.42em 2.1em .8em 3.7em;font-size:.64em;font-weight:700;letter-spacing:.1em;color:#6c7388;
+  border-top:1px solid rgba(72,125,215,.22);background:rgba(255,254,251,.92);
+  margin-top:auto;flex-shrink:0;font-variant-numeric:tabular-nums;position:relative;z-index:2;
+}
+.page-left .running-foot{flex-direction:row-reverse}
+.fav-btn{
+  background:none;border:none;cursor:pointer;font-size:1.15em;line-height:1;
+  color:#cbd5e1;transition:transform .15s ease, color .15s ease;padding:0 2px;
+}
+.fav-btn:hover{transform:scale(1.18)}
+.fav-btn.active{color:#eab308}
+
+.page-inner{
+  flex:1;padding:1.05em 2.1em .85em 3.7em;display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;position:relative;z-index:2;user-select:text;-webkit-user-select:text;
+}
+.page-inner::-webkit-scrollbar{width:4px}
+.page-inner::-webkit-scrollbar-thumb{background:rgba(72,125,215,.28);border-radius:4px}
+
+.ph{
+  display:flex;align-items:baseline;gap:.6em;padding-bottom:.35em;margin-bottom:.55em;
+  border-bottom:2px solid #1e2029;flex-shrink:0;
+}
+.ph-tag{
+  font-size:.66em;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  color:#fff;padding:.2em .55em;border-radius:4px;background:#e44d26;
+}
+.ph-tag.css{background:#264de4}
+.ph-tag.js{background:#b88600}
+.ph-tag.pro{background:#1e2029}
+.ph h2{
+  font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;font-size:1.28em;
+  font-weight:700;line-height:1.15;color:#151722;
+}
+.lead{
+  font-size:.82em;color:#272a36;margin-bottom:.42em;line-height:1.45;
+  background:rgba(255,243,140,.42);padding:.35em .6em;border-radius:4px;
+}
+.sh{
+  font-size:.68em;font-weight:900;text-transform:uppercase;letter-spacing:.12em;
+  color:#3d4866;margin:.45em 0 .25em;display:flex;align-items:center;gap:.45em;
+}
+.sh::after{content:"";flex:1;height:1px;background:rgba(72,125,215,.28)}
+.sh:first-of-type{margin-top:.06em}
+p{font-size:.79em;margin-bottom:.35em;color:#252834;line-height:1.44}
+b,strong{color:#11131d;font-weight:800}
+
+.ticks{list-style:none;margin-bottom:.35em}
+.ticks li{
+  font-size:.76em;color:#252834;line-height:1.38;padding-left:1em;
+  position:relative;margin-bottom:.18em;
+}
+.ticks li::before{content:"▸";position:absolute;left:0;top:-.03em;color:#e44d26;font-weight:900}
+.ticks.css li::before{color:#264de4}
+.ticks.js li::before{color:#b88600}
+.ticks.pro li::before{color:#059669}
+
+code{
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.82em;
+  background:#eef2ff;color:#182b85;padding:.04em .28em;border-radius:3px;
+  border:1px solid rgba(24,43,133,.12);
+}
+
+pre{
+  position:relative;
+  background:#171822;border-radius:6px;padding:.5em .75em;margin:.2em 0 .38em;
+  overflow-x:auto;border-left:3.5px solid #e44d26;box-shadow:0 5px 14px -8px rgba(0,0,0,.45);
+  flex-shrink:0;
+}
+pre.css{border-left-color:#264de4}
+pre.js{border-left-color:#e0ad00}
+pre.pro{border-left-color:#10b981}
+pre code{
+  display:block;background:none;border:none;padding:0;border-radius:0;
+  font-size:.69em;line-height:1.38;color:#eceaf6;white-space:pre;
+}
+.copy-btn{
+  position:absolute;top:.3em;right:.4em;
+  background:rgba(255,255,255,.14);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);
+  font-size:.58em;font-weight:700;padding:.15em .45em;border-radius:4px;cursor:pointer;
+  z-index:5;
+}
+.copy-btn:hover{background:rgba(255,255,255,.28)}
+
+pre .c{color:#7c7a9c;font-style:italic}
+pre .t{color:#7fb3ff}
+pre .a{color:#f5c76e}
+pre .s{color:#8ce99a}
+pre .k{color:#ff8fa3}
+pre .n{color:#ffc86b}
+pre .sel{color:#ffb86b}
+pre .prop{color:#7fb3ff}
+pre .val{color:#8ce99a}
+
+.marker-yellow{background:linear-gradient(180deg,transparent 55%,rgba(255,225,53,.55) 55%);padding:0 .12em}
+.marker-green{background:linear-gradient(180deg,transparent 55%,rgba(120,235,165,.45) 55%);padding:0 .12em}
+
+.note,.warn,.info{
+  font-size:.74em;line-height:1.4;border-radius:4px;
+  padding:.38em .62em;margin-top:auto;
+}
+.note{background:#fffbe6;border:1px solid #f2d35b;border-left:4px solid #e0a800;color:#3c3519}
+.note strong{color:#6e5200}
+.warn{background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid #e11d48;color:#4c0519}
+.warn strong{color:#9f1239}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #2563eb;color:#1e3a8a}
+.info strong{color:#1e40af}
+
+.apunte-table{
+  width:100%;border-collapse:collapse;font-size:.71em;margin:.16em 0 .38em;
+  background:rgba(255,255,255,.88);
+}
+.apunte-table th{
+  text-align:left;font-weight:900;text-transform:uppercase;letter-spacing:.06em;
+  font-size:.82em;padding:.24em .42em;background:#eef2ff;
+  border:1px solid rgba(30,32,41,.16);color:#151722;
+}
+.apunte-table td{padding:.24em .42em;border:1px solid rgba(30,32,41,.14);color:#252834;vertical-align:middle}
+.swatch{
+  display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:middle;
+  margin-right:.3em;border:1px solid rgba(0,0,0,.25);
+}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:.35em;margin:.16em 0 .35em}
+.card{
+  background:rgba(255,255,255,.9);border:1px solid rgba(30,32,41,.14);
+  border-radius:5px;padding:.34em .48em;
+}
+.card h4{font-size:.72em;font-weight:800;margin-bottom:.08em;color:#151722}
+.card p{font-size:.68em;margin:0;color:#4a4e61;line-height:1.3}
+
+.boxmodel{margin:.16em 0 .38em;font-size:.58em;line-height:1.18}
+.bm-margin{background:rgba(240,219,79,.35);border:1px dashed #bfa000;border-radius:4px;padding:.45em;text-align:center;color:#6e5e18;font-weight:800}
+.bm-border{background:rgba(228,77,38,.16);border:1px dashed #e44d26;border-radius:4px;padding:.45em;margin-top:.22em;color:#993215}
+.bm-padding{background:rgba(38,77,228,.13);border:1px dashed #264de4;border-radius:4px;padding:.45em;margin-top:.22em;color:#1d3294}
+.bm-content{background:#fff;border:1px solid rgba(0,0,0,.22);border-radius:3px;padding:.52em;margin-top:.22em;color:#1e2029;font-weight:700}
+
+.cover{
+  height:100%;padding:2.1em 2.3em 2.1em 3.2em;display:flex;flex-direction:column;
+  background-color:#fffefb;
+  background-image:
+    linear-gradient(90deg,transparent 2.4em,rgba(225,70,70,.35) 2.4em,rgba(225,70,70,.35) 2.55em,transparent 2.55em),
+    radial-gradient(800px 550px at 92% 10%,rgba(228,77,38,.13),transparent 60%),
+    radial-gradient(800px 550px at 10% 92%,rgba(38,77,228,.13),transparent 60%);
+  position:relative;
+}
+.masthead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #151722;padding-bottom:.42em}
+.masthead-logo{font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;font-size:1.95em;font-weight:700;color:#151722}
+.masthead-logo span{color:#e44d26}
+.masthead-info{font-size:.62em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5f657a;text-align:right}
+.cover-badge{
+  align-self:flex-start;margin-top:.9em;background:#fff38c;color:#151722;
+  border:1.5px solid #151722;font-size:.62em;font-weight:900;letter-spacing:.14em;
+  text-transform:uppercase;padding:.3em .75em;border-radius:4px;
+}
+.cover-title{
+  margin-top:auto;display:flex;flex-direction:column;
+  font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:.88;letter-spacing:-.03em;
+}
+.cover-title span{display:block;font-size:4.7em}
+.ct-html{color:#e44d26}
+.ct-css{color:#264de4;margin-left:.45em}
+.ct-js{color:#c79600;font-size:3.8em !important;margin-left:.85em}
+.cover-lead{margin-top:1em;font-size:.9em;line-height:1.5;color:#2c3040;max-width:26em}
+.cover-topics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:1em;
+  padding-top:.8em;border-top:1.5px solid rgba(30,32,41,.16);
+}
+.cover-topics div strong{display:block;font-size:.66em;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.18em}
+.cover-topics div span{font-size:.72em;color:#4f5468;line-height:1.32;display:block}
+.cover-hint{margin-top:.9em;font-size:.65em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#787f96}
+
+.toc{display:flex;flex-direction:column;gap:.42em}
+.toc-group h3{
+  font-size:.62em;font-weight:900;letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:.18em;padding-bottom:.12em;border-bottom:1px solid rgba(30,32,41,.14);
+}
+.toc-group h3.html{color:#e44d26}
+.toc-group h3.css{color:#264de4}
+.toc-group h3.js{color:#b88600}
+.toc-group h3.pro{color:#059669}
+.toc-group ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:.6em}
+.toc-group li{
+  display:flex;align-items:baseline;gap:.45em;font-size:.7em;color:#222533;
+  padding:.1em .15em;border-bottom:1px dotted rgba(72,125,215,.3);cursor:pointer;
+}
+.toc-group li:hover{background:rgba(255,243,140,.5)}
+.toc-p{font-weight:900;font-size:.84em;color:#e44d26;min-width:1.4em}
+.toc-group.css .toc-p{color:#264de4}
+.toc-group.js .toc-p{color:#b88600}
+.toc-group.pro .toc-p{color:#059669}
+
+.topbar{
+  position:fixed;top:8px;right:10px;z-index:60;
+  display:flex;gap:5px;
+}
+.topbar button{
+  background:rgba(21,23,34,.84);color:#fff;border:1px solid rgba(255,255,255,.18);
+  border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.topbar button:hover{background:#e44d26}
+
+.search-modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;
+  align-items:flex-start;justify-content:center;padding-top:10vh;z-index:100;
+}
+.search-modal.open{display:flex}
+.search-box{
+  width:min(92vw,480px);background:#fffefb;border-radius:8px;overflow:hidden;
+  border:2px solid #151722;box-shadow:0 20px 50px rgba(0,0,0,.5);
+}
+.search-head{display:flex;padding:8px 12px;border-bottom:1px solid #e2e8f0;gap:6px;align-items:center}
+.search-head input{flex:1;border:none;outline:none;font-size:14px;background:transparent;color:#151722}
+.filter-fav-btn{
+  background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:4px;
+  padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.filter-fav-btn.active{background:#fef08a;color:#854d0e;border-color:#eab308}
+.search-head .close-btn{background:#151722;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer}
+.search-list{max-height:50vh;overflow-y:auto;padding:4px}
+.search-row{
+  padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid #f1f5f9;font-size:13px;
+}
+.search-row:hover{background:#eef2ff}
+
+.nav-zone{position:absolute;top:0;height:100%;width:12%;z-index:30;cursor:grab;transition:background .25s}
+.nav-zone:active{cursor:grabbing}
+.nav-zone.l{left:0;border-radius:8px 0 0 8px}
+.nav-zone.r{right:0;border-radius:0 8px 8px 0}
+.nav-zone:hover{background:linear-gradient(90deg,rgba(0,0,0,.05),transparent)}
+.nav-zone.r:hover{background:linear-gradient(270deg,rgba(0,0,0,.05),transparent)}
+.nav-zone::after{
+  content:"";position:absolute;top:50%;left:50%;width:0;height:0;
+  transform:translate(-50%,-50%);border:14px solid transparent;opacity:0;
+  transition:opacity .25s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3));
+}
+.nav-zone.l::after{border-right-color:rgba(30,32,41,.55)}
+.nav-zone.r::after{border-left-color:rgba(30,32,41,.55)}
+.nav-zone:hover::after{opacity:1}
+
+@media (max-width:700px){
+  .book.mobile-full .half.left,
+  .book.mobile-full .spine,
+  .book.mobile-full .flip-sheet,
+  .book.mobile-full .page-shadow{display:none}
+  .book.mobile-full .half.right{width:100%;left:0;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .cover-title span{font-size:3.4em !important}
+  .ct-js{font-size:2.8em !important}
+  .page-inner{padding:.85em .95em .8em 2.35em}
+  .running-head,.running-foot{padding-left:2.35em;padding-right:.95em}
+  .cards,.cover-topics,.toc-group ul{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button id="btnGoIndex" title="Índice">☰ Índice</button>
+  <button id="btnOpenSearch" title="Buscar (/)">🔍 Buscar</button>
+  <button id="btnToggleSound" title="Sonido de hoja">🔇 Papel</button>
+</div>
+
+<div class="book" id="book">
+  <div class="book-inner">
+    <div class="half left" id="pageLeft"></div>
+    <div class="half right" id="pageRight"></div>
+    <div class="page-shadow left-side" id="shadowLeft"></div>
+    <div class="page-shadow right-side" id="shadowRight"></div>
+    <div class="spine"></div>
+    <div class="flip-sheet" id="sheet">
+      <div class="face face-front" id="faceFront"></div>
+      <div class="face face-back" id="faceBack"></div>
+    </div>
+    <div class="nav-zone l" id="zonePrev" title="Hoja anterior (clic o arrastrá)"></div>
+    <div class="nav-zone r" id="zoneNext" title="Hoja siguiente (clic o arrastrá)"></div>
+  </div>
+</div>
+
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <div class="search-head">
+      <input type="text" id="searchInput" placeholder="Buscar tema, etiqueta o propiedad...">
+      <button type="button" class="filter-fav-btn" id="btnFilterFavs" title="Mostrar solo favoritas">★ Guardadas</button>
+      <button type="button" class="close-btn" id="searchClose">Cerrar</button>
+    </div>
+    <div class="search-list" id="searchList"></div>
+  </div>
+</div>
+
+<script>
+const P = [
+/* 0 · PORTADA */
+{ section:"Portada", isCover:true, html:
+'<div class="cover">' +
+'  <div class="masthead">' +
+'    <div class="masthead-logo">CUADERNOLA<span>.DEV</span></div>' +
+'    <div class="masthead-info">Manual Completo de<br>Programación Web</div>' +
+'  </div>' +
+'  <div class="cover-badge">De cero a tu primera web profesional</div>' +
+'  <div class="cover-title">' +
+'    <span class="ct-html">HTML</span>' +
+'    <span class="ct-css">CSS</span>' +
+'    <span class="ct-js">JavaScript</span>' +
+'  </div>' +
+'  <p class="cover-lead">Apuntes explicados paso a paso con ejemplos reales, tablas de referencia rápida y advertencias de errores comunes. Vas a entender cómo funciona la web por dentro y cómo publicar tus propios proyectos.</p>' +
+'  <div class="cover-topics">' +
+'    <div><strong style="color:#e44d26">01 · HTML5</strong><span>Estructura, jerarquía, enlaces, tablas, formularios, semántica, SEO y accesibilidad.</span></div>' +
+'    <div><strong style="color:#264de4">02 · CSS3</strong><span>Cascada, Box Model, colores, tipografía, Flexbox, Grid, responsive y animaciones.</span></div>' +
+'    <div><strong style="color:#b88600">03 · JS + Deploy</strong><span>Lógica, arrays, objetos, DOM, eventos, fetch/APIs, localStorage, Git y Vercel.</span></div>' +
+'  </div>' +
+'  <div class="cover-hint">Arrastrá o tocá los bordes · Flechas ← → · Tecla / para buscar</div>' +
+'</div>'},
+
+/* 1 · ÍNDICE */
+{ section:"Índice", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">Índice</span><h2>Mapa del curso (tocá un tema)</h2></header>' +
+'  <div class="toc">' +
+'    <div class="toc-group html"><h3 class="html">Bloque 1 · HTML — el esqueleto</h3><ul>' +
+'      <li onclick="goToPage(2)"><span class="toc-p">01</span> Estructura base HTML5</li>' +
+'      <li onclick="goToPage(3)"><span class="toc-p">02</span> Títulos, párrafos y énfasis</li>' +
+'      <li onclick="goToPage(4)"><span class="toc-p">03</span> Enlaces e imágenes</li>' +
+'      <li onclick="goToPage(5)"><span class="toc-p">04</span> Listas ul, ol y dl</li>' +
+'      <li onclick="goToPage(6)"><span class="toc-p">05</span> Tablas de datos</li>' +
+'      <li onclick="goToPage(7)"><span class="toc-p">06</span> Formularios e inputs</li>' +
+'      <li onclick="goToPage(8)"><span class="toc-p">07</span> HTML semántico</li>' +
+'      <li onclick="goToPage(9)"><span class="toc-p">08</span> Meta etiquetas y SEO</li>' +
+'      <li onclick="goToPage(10)"><span class="toc-p">09</span> Multimedia e iframe</li>' +
+'      <li onclick="goToPage(11)"><span class="toc-p">10</span> Atributos data-* y ARIA</li>' +
+'    </ul></div>' +
+'    <div class="toc-group css"><h3 class="css">Bloque 2 · CSS — el estilo</h3><ul>' +
+'      <li onclick="goToPage(12)"><span class="toc-p">11</span> Selectores y cascada</li>' +
+'      <li onclick="goToPage(13)"><span class="toc-p">12</span> Modelo de caja (box model)</li>' +
+'      <li onclick="goToPage(14)"><span class="toc-p">13</span> Colores: HEX, RGB, HSL</li>' +
+'      <li onclick="goToPage(15)"><span class="toc-p">14</span> Tipografía y unidades</li>' +
+'      <li onclick="goToPage(16)"><span class="toc-p">15</span> Flexbox</li>' +
+'      <li onclick="goToPage(17)"><span class="toc-p">16</span> CSS Grid</li>' +
+'      <li onclick="goToPage(18)"><span class="toc-p">17</span> Responsive con @media</li>' +
+'      <li onclick="goToPage(19)"><span class="toc-p">18</span> Position y z-index</li>' +
+'      <li onclick="goToPage(20)"><span class="toc-p">19</span> Pseudo-clases y elementos</li>' +
+'      <li onclick="goToPage(21)"><span class="toc-p">20</span> Sombras, bordes y gradientes</li>' +
+'      <li onclick="goToPage(22)"><span class="toc-p">21</span> Transiciones y animaciones</li>' +
+'      <li onclick="goToPage(23)"><span class="toc-p">22</span> Variables CSS</li>' +
+'    </ul></div>' +
+'    <div class="toc-group js"><h3 class="js">Bloque 3 · JavaScript — el comportamiento</h3><ul>' +
+'      <li onclick="goToPage(24)"><span class="toc-p">23</span> Variables, tipos y operadores</li>' +
+'      <li onclick="goToPage(25)"><span class="toc-p">24</span> Condicionales y bucles</li>' +
+'      <li onclick="goToPage(26)"><span class="toc-p">25</span> Funciones</li>' +
+'      <li onclick="goToPage(27)"><span class="toc-p">26</span> Arrays y sus métodos</li>' +
+'      <li onclick="goToPage(28)"><span class="toc-p">27</span> Objetos y JSON</li>' +
+'      <li onclick="goToPage(29)"><span class="toc-p">28</span> Destructuring, Spread y Templates</li>' +
+'      <li onclick="goToPage(30)"><span class="toc-p">29</span> DOM: leer y modificar</li>' +
+'      <li onclick="goToPage(31)"><span class="toc-p">30</span> Eventos</li>' +
+'      <li onclick="goToPage(32)"><span class="toc-p">31</span> setTimeout y setInterval</li>' +
+'      <li onclick="goToPage(33)"><span class="toc-p">32</span> Async / await y fetch</li>' +
+'      <li onclick="goToPage(34)"><span class="toc-p">33</span> Clases y POO</li>' +
+'      <li onclick="goToPage(35)"><span class="toc-p">34</span> localStorage</li>' +
+'      <li onclick="goToPage(36)"><span class="toc-p">35</span> Módulos</li>' +
+'    </ul></div>' +
+'    <div class="toc-group pro"><h3 class="pro">Bloque 4 · Proyecto y Deploy</h3><ul>' +
+'      <li onclick="goToPage(37)"><span class="toc-p">36</span> Web completa: HTML + CSS</li>' +
+'      <li onclick="goToPage(38)"><span class="toc-p">37</span> Web completa: JS y carpetas</li>' +
+'      <li onclick="goToPage(39)"><span class="toc-p">38</span> Git y GitHub básico</li>' +
+'      <li onclick="goToPage(40)"><span class="toc-p">39</span> Publicar gratis en Vercel</li>' +
+'      <li onclick="goToPage(41)"><span class="toc-p">40</span> Buenas prácticas y checklist</li>' +
+'    </ul></div>' +
+'  </div>' +
+'</div>'},
+
+/* 2 · HTML 01 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">01</span><h2>Estructura base de un HTML5</h2></header>' +
+'  <p class="lead"><span class="marker-yellow">Idea clave:</span> HTML significa <em>HyperText Markup Language</em>. No es un lenguaje de programación, sino un <b>lenguaje de marcado</b> que organiza el contenido mediante etiquetas de apertura <code>&lt;tag&gt;</code> y cierre <code>&lt;/tag&gt;</code>.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Etiqueta</th><th>Para qué sirve</th><th>Detalle técnico</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>&lt;!doctype html&gt;</code></td><td>Activa el modo estándar HTML5</td><td>Debe ser siempre la línea 1, sin espacios antes.</td></tr>' +
+'      <tr><td><code>&lt;html lang="es"&gt;</code></td><td>Raíz de todo el documento</td><td>Define el idioma para Google y lectores de voz.</td></tr>' +
+'      <tr><td><code>&lt;head&gt;</code></td><td>Metadatos y recursos</td><td>No se dibuja en pantalla (título, CSS, fuentes).</td></tr>' +
+'      <tr><td><code>&lt;body&gt;</code></td><td>Contenido visible</td><td>Todo lo que el usuario ve e interactúa.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <h3 class="sh">Plantilla inicial completa</h3>' +
+'  <pre><code><span class="t">&lt;!doctype html&gt;</span>\n' +
+'<span class="t">&lt;html</span> <span class="a">lang</span>=<span class="s">"es"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;head&gt;</span>\n' +
+'    <span class="t">&lt;meta</span> <span class="a">charset</span>=<span class="s">"UTF-8"</span><span class="t">&gt;</span> <span class="c">&lt;!-- Permite tildes y ñ --&gt;</span>\n' +
+'    <span class="t">&lt;meta</span> <span class="a">name</span>=<span class="s">"viewport"</span> <span class="a">content</span>=<span class="s">"width=device-width, initial-scale=1.0"</span><span class="t">&gt;</span>\n' +
+'    <span class="t">&lt;title&gt;</span>Nombre de la pestaña<span class="t">&lt;/title&gt;</span>\n' +
+'    <span class="t">&lt;link</span> <span class="a">rel</span>=<span class="s">"stylesheet"</span> <span class="a">href</span>=<span class="s">"styles.css"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;/head&gt;</span>\n' +
+'  <span class="t">&lt;body&gt;</span>\n' +
+'    <span class="t">&lt;h1&gt;</span>Hola mundo<span class="t">&lt;/h1&gt;</span>\n' +
+'    <span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"app.js"</span> <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;</span>\n' +
+'  <span class="t">&lt;/body&gt;</span>\n' +
+'<span class="t">&lt;/html&gt;</span></code></pre>' +
+'  <div class="note"><strong>Clave del atributo defer:</strong> poner <code>defer</code> en <code>&lt;script&gt;</code> descarga el JS en paralelo y lo ejecuta recién cuando todo el HTML terminó de cargarse, evitando errores de elementos no encontrados.</div>' +
+'</div>'},
+
+/* 3 · HTML 02 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">02</span><h2>Texto: títulos, párrafos y semántica</h2></header>' +
+'  <p class="lead">Las etiquetas de texto comunican <span class="marker-green">jerarquía e intención</span>, no solo tamaño visual. Los buscadores usan los encabezados para entender de qué trata cada sección.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Etiqueta</th><th>Significado</th><th>Regla de uso</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>&lt;h1&gt;</code></td><td>Título principal del sitio/página</td><td><b>Solo uno por página.</b> Resume el tema central.</td></tr>' +
+'      <tr><td><code>&lt;h2&gt;–&lt;h6&gt;</code></td><td>Subtítulos por niveles</td><td>No saltes niveles (de <code>h1</code> pasá a <code>h2</code>, no a <code>h4</code>).</td></tr>' +
+'      <tr><td><code>&lt;p&gt;</code></td><td>Párrafo de texto</td><td>Bloque independiente con margen vertical por defecto.</td></tr>' +
+'      <tr><td><code>&lt;strong&gt;</code> / <code>&lt;em&gt;</code></td><td>Importancia / Énfasis</td><td>Tienen peso semántico (mejor que <code>&lt;b&gt;</code> e <code>&lt;i&gt;</code>).</td></tr>' +
+'      <tr><td><code>&lt;span&gt;</code></td><td>Contenedor en línea neutro</td><td>Sirve para aplicar CSS a una palabra suelta.</td></tr>' +
+'      <tr><td><code>&lt;mark&gt;</code> / <code>&lt;small&gt;</code></td><td>Resaltado / Letra chica</td><td>Útil para notas legales, aclaraciones o citas.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <h3 class="sh">Ejemplo estructurado</h3>' +
+'  <pre><code><span class="t">&lt;h1&gt;</span>Servicios Jurídicos Integrales<span class="t">&lt;/h1&gt;</span>\n' +
+'<span class="t">&lt;h2&gt;</span>Áreas de práctica<span class="t">&lt;/h2&gt;</span>\n' +
+'<span class="t">&lt;p&gt;</span>Atención personalizada en <span class="t">&lt;strong&gt;</span>Montevideo<span class="t">&lt;/strong&gt;</span> y todo el país.\n' +
+'   Consultas <span class="t">&lt;em&gt;</span>con agenda previa<span class="t">&lt;/em&gt;</span>.<span class="t">&lt;/p&gt;</span>\n' +
+'<span class="t">&lt;p&gt;&lt;small&gt;</span>* Primera orientación sin costo.<span class="t">&lt;/small&gt;&lt;/p&gt;</span></code></pre>' +
+'  <div class="warn"><strong>Error frecuente:</strong> elegir <code>&lt;h3&gt;</code> o <code>&lt;h4&gt;</code> solo porque "la letra sale más chica". El tamaño siempre se controla con <code>font-size</code> en CSS, nunca eligiendo etiquetas por apariencia.</div>' +
+'</div>'},
+
+/* 4 · HTML 03 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">03</span><h2>Enlaces &lt;a&gt; e imágenes &lt;img&gt;</h2></header>' +
+'  <p class="lead">La etiqueta <code>&lt;a&gt;</code> (<em>anchor</em>) conecta documentos y acciones; <code>&lt;img&gt;</code> es una etiqueta vacía (sin cierre) que inserta recursos gráficos.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Protocolo / Uso</th><th>Sintaxis en href</th><th>Comportamiento</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td>Página externa</td><td><code>https://sitio.com</code></td><td>Con <code>target="_blank" rel="noopener noreferrer"</code> abre seguro.</td></tr>' +
+'      <tr><td>Ruta relativa</td><td><code>./contacto.html</code></td><td>Busca el archivo dentro de tu misma carpeta.</td></tr>' +
+'      <tr><td>Ancla interna</td><td><code>#precios</code></td><td>Desplaza hasta el elemento con <code>id="precios"</code>.</td></tr>' +
+'      <tr><td>Teléfono / Mail</td><td><code>tel:+59899123456</code></td><td><code>mailto:hola@web.com</code> abre correo; <code>tel:</code> llama.</td></tr>' +
+'      <tr><td>WhatsApp directo</td><td><code>https://wa.me/59899123456?text=Hola</code></td><td>Abre chat con mensaje precargado.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <h3 class="sh">Imágenes optimizadas y enlaces</h3>' +
+'  <pre><code><span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"https://wa.me/59899000000"</span> <span class="a">target</span>=<span class="s">"_blank"</span> <span class="a">rel</span>=<span class="s">"noopener"</span><span class="t">&gt;</span>\n' +
+'  Escribir por WhatsApp\n' +
+'<span class="t">&lt;/a&gt;</span>\n\n' +
+'<span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"img/producto.webp"</span> <span class="a">alt</span>=<span class="s">"Termo de acero inoxidable negro"</span>\n' +
+'     <span class="a">width</span>=<span class="s">"400"</span> <span class="a">height</span>=<span class="s">"300"</span> <span class="a">loading</span>=<span class="s">"lazy"</span><span class="t">&gt;</span></code></pre>' +
+'  <div class="note"><strong>Rendimiento:</strong> declarando <code>width</code> y <code>height</code> reservás el espacio antes de que cargue la foto, evitando que la página pegue saltos visuales (CLS). Usá <code>loading="lazy"</code> en imágenes que están más abajo.</div>' +
+'</div>'},
+
+/* 5 · HTML 04 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">04</span><h2>Listas: &lt;ul&gt;, &lt;ol&gt; y &lt;dl&gt;</h2></header>' +
+'  <p class="lead">HTML ofrece tres tipos de listas según la naturaleza de los datos. Barras de navegación, pasos de compra o preguntas frecuentes se construyen con ellas.</p>' +
+'  <ul class="ticks">' +
+'    <li><code>&lt;ul&gt;</code> (<em>Unordered List</em>): ítems sin jerarquía numérica. Sus hijos directos <b>solo pueden ser</b> <code>&lt;li&gt;</code>.</li>' +
+'    <li><code>&lt;ol&gt;</code> (<em>Ordered List</em>): secuencia numerada. Acepta atributos como <code>start="5"</code> o <code>reversed</code>.</li>' +
+'    <li><code>&lt;dl&gt;</code> (<em>Description List</em>): pares de término <code>&lt;dt&gt;</code> y definición <code>&lt;dd&gt;</code> (ideal para glosarios o fichas técnicas).</li>' +
+'  </ul>' +
+'  <h3 class="sh">Listas anidadas y de definición</h3>' +
+'  <pre><code><span class="t">&lt;ul&gt;</span>\n' +
+'  <span class="t">&lt;li&gt;</span>Frontend\n' +
+'    <span class="t">&lt;ul&gt;</span>\n' +
+'      <span class="t">&lt;li&gt;</span>HTML5 y CSS3<span class="t">&lt;/li&gt;</span>\n' +
+'      <span class="t">&lt;li&gt;</span>JavaScript ES6+<span class="t">&lt;/li&gt;</span>\n' +
+'    <span class="t">&lt;/ul&gt;</span>\n' +
+'  <span class="t">&lt;/li&gt;</span>\n' +
+'<span class="t">&lt;/ul&gt;</span>\n' +
+'<span class="t">&lt;dl&gt;</span>\n' +
+'  <span class="t">&lt;dt&gt;</span>Hosting<span class="t">&lt;/dt&gt;</span>\n' +
+'  <span class="t">&lt;dd&gt;</span>Servidor donde se alojan los archivos de tu web.<span class="t">&lt;/dd&gt;</span>\n' +
+'<span class="t">&lt;/dl&gt;</span></code></pre>' +
+'  <div class="info"><strong>Estilado limpio:</strong> para convertir una <code>&lt;ul&gt;</code> en menú horizontal en CSS, se usa <code>list-style: none; padding: 0; display: flex; gap: 1rem;</code>.</div>' +
+'</div>'},
+
+/* 6 · HTML 05 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">05</span><h2>Tablas estructuradas para datos</h2></header>' +
+'  <p class="lead">Las tablas representan información tabular (matriz de filas y columnas). Dividirla en secciones semánticas permite fijar encabezados o estilizar totales.</p>' +
+'  <ul class="ticks">' +
+'    <li><code>&lt;caption&gt;</code>: título descriptivo de la tabla (va justo después de <code>&lt;table&gt;</code>).</li>' +
+'    <li><code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code> y <code>&lt;tfoot&gt;</code>: agrupan cabecera, cuerpo de datos y fila de totales.</li>' +
+'    <li><code>&lt;th scope="col"&gt;</code>: indica que la celda encabeza toda una columna.</li>' +
+'    <li><code>colspan="2"</code> / <code>rowspan="2"</code>: fusionan celdas horizontal o verticalmente.</li>' +
+'  </ul>' +
+'  <pre><code><span class="t">&lt;table&gt;</span>\n' +
+'  <span class="t">&lt;caption&gt;</span>Tarifas mensuales<span class="t">&lt;/caption&gt;</span>\n' +
+'  <span class="t">&lt;thead&gt;&lt;tr&gt;&lt;th</span> <span class="a">scope</span>=<span class="s">"col"</span><span class="t">&gt;</span>Plan<span class="t">&lt;/th&gt;&lt;th</span> <span class="a">scope</span>=<span class="s">"col"</span><span class="t">&gt;</span>Valor<span class="t">&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span>\n' +
+'  <span class="t">&lt;tbody&gt;</span>\n' +
+'    <span class="t">&lt;tr&gt;&lt;td&gt;</span>Landing Page<span class="t">&lt;/td&gt;&lt;td&gt;</span>$ 4.500<span class="t">&lt;/td&gt;&lt;/tr&gt;</span>\n' +
+'    <span class="t">&lt;tr&gt;&lt;td&gt;</span>Catálogo Web<span class="t">&lt;/td&gt;&lt;td&gt;</span>$ 7.900<span class="t">&lt;/td&gt;&lt;/tr&gt;</span>\n' +
+'  <span class="t">&lt;/tbody&gt;</span>\n' +
+'  <span class="t">&lt;tfoot&gt;&lt;tr&gt;&lt;td</span> <span class="a">colspan</span>=<span class="s">"2"</span><span class="t">&gt;</span>Incluye certificado SSL<span class="t">&lt;/td&gt;&lt;/tr&gt;&lt;/tfoot&gt;</span>\n' +
+'<span class="t">&lt;/table&gt;</span></code></pre>' +
+'  <div class="note"><strong>CSS esencial en tablas:</strong> aplicá <code>border-collapse: collapse;</code> en la tabla para que los bordes de celdas vecinas se unan en una sola línea fina en lugar de verse dobles.</div>' +
+'</div>'},
+
+/* 7 · HTML 06 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">06</span><h2>Formularios, validaciones e inputs</h2></header>' +
+'  <p class="lead">HTML5 valida datos de forma nativa antes de enviar nada. Elegir el <code>type</code> correcto muestra el teclado adecuado en celulares (numérico, arroba, etc.).</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Elemento / Type</th><th>Uso</th><th>Atributos útiles</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>type="email"</code> / <code>tel</code></td><td>Correo y teléfono</td><td><code>required</code>, <code>placeholder</code>, <code>autocomplete</code></td></tr>' +
+'      <tr><td><code>type="number"</code> / <code>date</code></td><td>Números y calendario</td><td><code>min="1"</code>, <code>max="99"</code>, <code>step="0.5"</code></td></tr>' +
+'      <tr><td><code>checkbox</code> / <code>radio</code></td><td>Múltiple vs opción única</td><td>Los <code>radio</code> del mismo grupo comparten <code>name</code>.</td></tr>' +
+'      <tr><td><code>&lt;select&gt;</code> + <code>&lt;option&gt;</code></td><td>Menú desplegable</td><td><code>value</code> envía el código interno al servidor.</td></tr>' +
+'      <tr><td><code>&lt;textarea&gt;</code></td><td>Mensaje multilínea</td><td><code>rows="4"</code>, <code>maxlength="500"</code></td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre><code><span class="t">&lt;form</span> <span class="a">id</span>=<span class="s">"contacto"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;label</span> <span class="a">for</span>=<span class="s">"nombre"</span><span class="t">&gt;</span>Nombre completo<span class="t">&lt;/label&gt;</span>\n' +
+'  <span class="t">&lt;input</span> <span class="a">id</span>=<span class="s">"nombre"</span> <span class="a">name</span>=<span class="s">"nombre"</span> <span class="a">type</span>=<span class="s">"text"</span> <span class="a">required minlength</span>=<span class="s">"3"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;label</span> <span class="a">for</span>=<span class="s">"motivo"</span><span class="t">&gt;</span>Motivo<span class="t">&lt;/label&gt;</span>\n' +
+'  <span class="t">&lt;select</span> <span class="a">id</span>=<span class="s">"motivo"</span> <span class="a">name</span>=<span class="s">"motivo"</span><span class="t">&gt;&lt;option</span> <span class="a">value</span>=<span class="s">"web"</span><span class="t">&gt;</span>Presupuesto Web<span class="t">&lt;/option&gt;&lt;/select&gt;</span>\n' +
+'  <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"submit"</span><span class="t">&gt;</span>Enviar consulta<span class="t">&lt;/button&gt;</span>\n' +
+'<span class="t">&lt;/form&gt;</span></code></pre>' +
+'  <div class="warn"><strong>Atributo name:</strong> si enviás el formulario a servicios como Formspree o Google Apps Script, todo campo sin atributo <code>name="..."</code> será ignorado.</div>' +
+'</div>'},
+
+/* 8 · HTML 07 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">07</span><h2>HTML semántico: arquitectura clara</h2></header>' +
+'  <p class="lead">Reemplazar la "sopa de <code>&lt;div&gt;</code>" por etiquetas con significado mejora el posicionamiento en Google, facilita el mantenimiento y permite navegar con teclado.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Etiqueta</th><th>Función estructural</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>&lt;header&gt;</code></td><td>Cabecera superior del sitio (logo + navegación) o de un artículo.</td></tr>' +
+'      <tr><td><code>&lt;nav&gt;</code></td><td>Bloque exclusivo para enlaces principales de navegación.</td></tr>' +
+'      <tr><td><code>&lt;main&gt;</code></td><td>Contenido único y central de la vista (nunca se repite ni va dentro de <code>aside</code>).</td></tr>' +
+'      <tr><td><code>&lt;section&gt;</code></td><td>Agrupación temática (ej: "Servicios", "Testimonios"), idealmente con un <code>&lt;h2&gt;</code>.</td></tr>' +
+'      <tr><td><code>&lt;article&gt;</code></td><td>Pieza autónoma reutilizable: tarjeta de producto, noticia o comentario.</td></tr>' +
+'      <tr><td><code>&lt;aside&gt;</code> / <code>&lt;footer&gt;</code></td><td>Barra lateral complementaria / Pie con datos legales, contacto y mapa del sitio.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre><code><span class="t">&lt;header&gt;&lt;nav&gt;</span>...<span class="t">&lt;/nav&gt;&lt;/header&gt;</span>\n' +
+'<span class="t">&lt;main&gt;</span>\n' +
+'  <span class="t">&lt;section</span> <span class="a">id</span>=<span class="s">"catalogo"</span><span class="t">&gt;</span>\n' +
+'    <span class="t">&lt;h2&gt;</span>Destacados<span class="t">&lt;/h2&gt;</span>\n' +
+'    <span class="t">&lt;article&gt;&lt;h3&gt;</span>Producto 1<span class="t">&lt;/h3&gt;&lt;/article&gt;</span>\n' +
+'  <span class="t">&lt;/section&gt;</span>\n' +
+'<span class="t">&lt;/main&gt;</span>\n' +
+'<span class="t">&lt;footer&gt;</span>© 2026 · Montevideo, Uruguay<span class="t">&lt;/footer&gt;</span></code></pre>' +
+'  <div class="note"><strong>Regla práctica:</strong> usá <code>&lt;div&gt;</code> únicamente cuando necesites una caja extra para aplicar un diseño visual (como un contenedor Flexbox o Grid) sin significado documental.</div>' +
+'</div>'},
+
+/* 9 · HTML 08 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">08</span><h2>Meta etiquetas, SEO y Open Graph</h2></header>' +
+'  <p class="lead">Dentro del <code>&lt;head&gt;</code> configurás cómo indexan los buscadores tu página y cómo se previsualiza la tarjeta cuando alguien comparte el enlace por WhatsApp o redes.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Etiqueta</th><th>Propósito</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>meta description</code></td><td>Texto descriptivo en resultados de Google (140–155 caracteres).</td></tr>' +
+'      <tr><td><code>link rel="icon"</code></td><td>Favicon: el ícono pequeño que aparece en la pestaña del navegador.</td></tr>' +
+'      <tr><td><code>link rel="canonical"</code></td><td>Indica cuál es la URL oficial para evitar contenido duplicado.</td></tr>' +
+'      <tr><td><code>og:title</code> / <code>og:description</code></td><td>Título y resumen en WhatsApp, Facebook y LinkedIn.</td></tr>' +
+'      <tr><td><code>og:image</code></td><td>Imagen de vista previa (ideal 1200×630 px con URL absoluta <code>https://...</code>).</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre><code><span class="t">&lt;meta</span> <span class="a">name</span>=<span class="s">"description"</span> <span class="a">content</span>=<span class="s">"Diseño web profesional a medida."</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;link</span> <span class="a">rel</span>=<span class="s">"icon"</span> <span class="a">type</span>=<span class="s">"image/png"</span> <span class="a">href</span>=<span class="s">"/favicon.png"</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;meta</span> <span class="a">property</span>=<span class="s">"og:title"</span> <span class="a">content</span>=<span class="s">"Estudio Digital"</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;meta</span> <span class="a">property</span>=<span class="s">"og:description"</span> <span class="a">content</span>=<span class="s">"Sitios rápidos y adaptables."</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;meta</span> <span class="a">property</span>=<span class="s">"og:image"</span> <span class="a">content</span>=<span class="s">"https://miweb.com/portada.jpg"</span><span class="t">&gt;</span></code></pre>' +
+'  <div class="info"><strong>Dato clave para WhatsApp:</strong> para que WhatsApp muestre la miniatura al pegar el link, <code>og:image</code> debe pesar menos de 300 KB y usar la ruta completa con <code>https://</code>.</div>' +
+'</div>'},
+
+/* 10 · HTML 09 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">09</span><h2>Multimedia: audio, video e iframe</h2></header>' +
+'  <p class="lead">HTML5 reproduce audio y video de forma nativa sin depender de terceros, y permite incrustar mapas, formularios o videos externos con <code>&lt;iframe&gt;</code>.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Etiqueta</th><th>Uso</th><th>Atributos principales</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>&lt;video&gt;</code></td><td>Video local o streaming</td><td><code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>poster</code></td></tr>' +
+'      <tr><td><code>&lt;audio&gt;</code></td><td>Pistas MP3 / radios online</td><td><code>controls</code>, <code>preload="none"</code></td></tr>' +
+'      <tr><td><code>&lt;iframe&gt;</code></td><td>YouTube, Google Maps</td><td><code>src</code>, <code>title</code>, <code>loading="lazy"</code></td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre><code><span class="t">&lt;video</span> <span class="a">controls poster</span>=<span class="s">"miniatura.jpg"</span> <span class="a">preload</span>=<span class="s">"metadata"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;source</span> <span class="a">src</span>=<span class="s">"promo.mp4"</span> <span class="a">type</span>=<span class="s">"video/mp4"</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;/video&gt;</span>\n\n' +
+'<span class="t">&lt;audio</span> <span class="a">controls src</span>=<span class="s">"https://servidor.com/stream.mp3"</span><span class="t">&gt;&lt;/audio&gt;</span>\n\n' +
+'<span class="t">&lt;iframe</span> <span class="a">src</span>=<span class="s">"https://www.youtube.com/embed/ID"</span> <span class="a">title</span>=<span class="s">"Video demo"</span>\n' +
+'        <span class="a">loading</span>=<span class="s">"lazy"</span> <span class="a">allowfullscreen</span><span class="t">&gt;&lt;/iframe&gt;</span></code></pre>' +
+'  <div class="warn"><strong>Política de navegadores:</strong> <code>autoplay</code> solo funciona si agregás también <code>muted</code> y <code>playsinline</code>. Ningún navegador permite sonido automático sin interacción previa del usuario.</div>' +
+'</div>'},
+
+/* 11 · HTML 10 */
+{ section:"Bloque 1 · HTML", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag">10</span><h2>Atributos data-* y accesibilidad (ARIA)</h2></header>' +
+'  <p class="lead">Los atributos <code>data-*</code> crean un puente limpio entre HTML y JavaScript para almacenar metadatos sin ensuciar clases ni IDs.</p>' +
+'  <ul class="ticks">' +
+'    <li><code>data-precio="1200"</code> se lee o modifica en JS mediante <code>elemento.dataset.precio</code> (siempre llega como string).</li>' +
+'    <li><code>aria-label="Cerrar menú"</code> describe botones que solo muestran un ícono (como una <code>×</code> o hamburguesa).</li>' +
+'    <li><code>aria-expanded="false"</code> informa si un acordeón o menú desplegable está abierto o cerrado.</li>' +
+'    <li><code>role="dialog"</code> y <code>aria-modal="true"</code> identifican ventanas modales emergentes.</li>' +
+'  </ul>' +
+'  <pre><code><span class="t">&lt;button</span> <span class="a">class</span>=<span class="s">"btn-agregar"</span> <span class="a">data-id</span>=<span class="s">"42"</span> <span class="a">data-precio-uyu</span>=<span class="s">"850"</span><span class="t">&gt;</span>\n' +
+'  Agregar al carrito\n' +
+'<span class="t">&lt;/button&gt;</span>\n' +
+'<span class="t">&lt;button</span> <span class="a">aria-label</span>=<span class="s">"Abrir menú"</span> <span class="a">aria-expanded</span>=<span class="s">"false"</span><span class="t">&gt;</span>☰<span class="t">&lt;/button&gt;</span></code></pre>' +
+'  <div class="info"><strong>Conversión automática:</strong> si en HTML escribís <code>data-precio-uyu</code> (con guiones), en JavaScript se convierte a <em>camelCase</em>: <code>btn.dataset.precioUyu</code>.</div>' +
+'</div>'},
+
+/* 12 · CSS 11 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">11</span><h2>CSS: selectores, cascada y especificidad</h2></header>' +
+'  <p class="lead">CSS (<em>Cascading Style Sheets</em>) aplica reglas en cascada. Cuando dos reglas apuntan al mismo elemento, gana la de <b>mayor especificidad</b> (o la última si empatan).</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Selector</th><th>Puntaje / Peso</th><th>Qué selecciona</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>*</code></td><td>0 (Universal)</td><td>Todos los elementos del documento.</td></tr>' +
+'      <tr><td><code>p</code>, <code>h1</code></td><td>1 (Etiqueta)</td><td>Todas las etiquetas de ese tipo.</td></tr>' +
+'      <tr><td><code>.tarjeta</code></td><td>10 (Clase)</td><td>Elementos con <code>class="tarjeta"</code> (reutilizable).</td></tr>' +
+'      <tr><td><code>#menu</code></td><td>100 (ID)</td><td>El único elemento con <code>id="menu"</code>.</td></tr>' +
+'      <tr><td><code>.card &gt; h2</code></td><td>Combinador hijo</td><td>Solo los <code>h2</code> hijos directos de <code>.card</code>.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="css"><code><span class="c">/* Agrupar selectores con coma evita repetir código */</span>\n' +
+'<span class="sel">h1, h2, h3</span> { <span class="prop">color</span>: <span class="val">#111827</span>; <span class="prop">line-height</span>: <span class="val">1.2</span>; }\n' +
+'<span class="sel">.btn.primario</span> { <span class="prop">background</span>: <span class="val">#2563eb</span>; <span class="prop">color</span>: <span class="val">#fff</span>; }</code></pre>' +
+'  <div class="note"><strong>Buena práctica:</strong> estilizá siempre usando <b>clases</b> (<code>.clase</code>). Reservá los <code>#id</code> para anclas HTML y selectores de JavaScript, y evitá usar <code>!important</code>.</div>' +
+'</div>'},
+
+/* 13 · CSS 12 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">12</span><h2>Modelo de caja (Box Model)</h2></header>' +
+'  <p class="lead">El navegador dibuja cada elemento como un rectángulo compuesto por cuatro capas concéntricas de adentro hacia afuera.</p>' +
+'  <div class="boxmodel">' +
+'    <div class="bm-margin">MARGIN · separación externa entre cajas (transparente)' +
+'      <div class="bm-border">BORDER · contorno visible alrededor del relleno' +
+'        <div class="bm-padding">PADDING · aire interno entre el borde y el texto' +
+'          <div class="bm-content">CONTENT · texto o imagen (width × height)</div>' +
+'        </div>' +
+'      </div>' +
+'    </div>' +
+'  </div>' +
+'  <pre class="css"><code><span class="c">/* Reset obligatorio al inicio de todo CSS */</span>\n' +
+'<span class="sel">*, *::before, *::after</span> { <span class="prop">box-sizing</span>: <span class="val">border-box</span>; <span class="prop">margin</span>: <span class="val">0</span>; }\n' +
+'<span class="sel">.caja</span> {\n' +
+'  <span class="prop">width</span>: <span class="val">100%</span>; <span class="prop">max-width</span>: <span class="val">420px</span>;\n' +
+'  <span class="prop">padding</span>: <span class="val">16px 24px</span>; <span class="c">/* arriba/abajo | izq/der */</span>\n' +
+'  <span class="prop">margin</span>: <span class="val">20px auto</span>;  <span class="c">/* auto centra horizontalmente */</span>\n' +
+'}</code></pre>' +
+'  <div class="warn"><strong>Colapso de márgenes:</strong> si dos bloques verticales tienen <code>margin-bottom: 20px</code> y <code>margin-top: 30px</code>, no suman 50px; se fusionan y queda el mayor (30px). En Flex o Grid no colapsan.</div>' +
+'</div>'},
+
+/* 14 · CSS 13 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">13</span><h2>Colores: HEX, RGB, RGBA y HSL</h2></header>' +
+'  <p class="lead">CSS admite varios sistemas de color. Conocer sus diferencias permite crear paletas coherentes y fondos semitransparentes.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Formato</th><th>Sintaxis</th><th>Muestra y uso</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><b>HEX</b></td><td><code>#e44d26</code> / <code>#fff</code></td><td><span class="swatch" style="background:#e44d26"></span>2 dígitos por canal (RRGGBB).</td></tr>' +
+'      <tr><td><b>RGB</b></td><td><code>rgb(38 77 228)</code></td><td><span class="swatch" style="background:rgb(38,77,228)"></span>Mezcla de luz de 0 a 255.</td></tr>' +
+'      <tr><td><b>RGBA</b></td><td><code>rgba(0,0,0,.45)</code></td><td><span class="swatch" style="background:rgba(0,0,0,.45)"></span>Canal alfa (0 invisible, 1 sólido).</td></tr>' +
+'      <tr><td><b>HSL</b></td><td><code>hsl(220 90% 56%)</code></td><td><span class="swatch" style="background:hsl(220,90%,56%)"></span>Matiz (0–360°), Saturación, Luz.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="css"><code><span class="sel">.overlay</span> {\n' +
+'  <span class="prop">background</span>: <span class="val">rgba(15, 23, 42, 0.75)</span>;\n' +
+'  <span class="prop">backdrop-filter</span>: <span class="val">blur(6px)</span>; <span class="c">/* efecto vidrio esmerilado */</span>\n' +
+'  <span class="prop">color</span>: <span class="val">#ffffff</span>;\n' +
+'}</code></pre>' +
+'  <div class="note"><strong>Regla de contraste:</strong> asegurá buen contraste entre texto y fondo (ej: texto <code>#1e293b</code> sobre <code>#ffffff</code>) para que se lea sin esfuerzo bajo luz solar en pantallas móviles.</div>' +
+'</div>'},
+
+/* 15 · CSS 14 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">14</span><h2>Tipografía y unidades de medida</h2></header>' +
+'  <p class="lead">Elegir unidades relativas evita textos diminutos o desbordados según la configuración de cada dispositivo.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Unidad</th><th>Referencia</th><th>Cuándo usarla</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>px</code></td><td>Píxel fijo</td><td>Bordes finos (<code>1px</code>) o sombras pequeñas.</td></tr>' +
+'      <tr><td><code>rem</code></td><td>Tamaño raíz (<code>html</code> = 16px)</td><td><b>Estándar para textos, paddings y márgenes.</b></td></tr>' +
+'      <tr><td><code>%</code> / <code>vw</code></td><td>Padre / Ancho de ventana</td><td>Anchos de contenedores y secciones hero.</td></tr>' +
+'      <tr><td><code>dvh</code></td><td>Alto dinámico visible</td><td>Ideal en móviles (descuenta la barra del navegador).</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="css"><code><span class="sel">body</span> {\n' +
+'  <span class="prop">font-family</span>: <span class="val">-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif</span>;\n' +
+'  <span class="prop">font-size</span>: <span class="val">1rem</span>; <span class="prop">line-height</span>: <span class="val">1.6</span>;\n' +
+'}\n' +
+'<span class="sel">h1</span> { <span class="prop">font-size</span>: <span class="val">clamp(1.6rem, 4vw, 2.75rem)</span>; <span class="prop">font-weight</span>: <span class="val">800</span>; }</code></pre>' +
+'  <div class="info"><strong>Magia de clamp():</strong> <code>clamp(mínimo, ideal, máximo)</code> escala el tamaño del título suavemente entre celular y monitor sin necesidad de escribir media queries.</div>' +
+'</div>'},
+
+/* 16 · CSS 15 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">15</span><h2>Flexbox: alineación en 1 eje</h2></header>' +
+'  <p class="lead">Flexbox distribuye los hijos directos de un contenedor en fila (<code>row</code>) o columna (<code>column</code>). Se declara siempre en el elemento <b>padre</b>.</p>' +
+'  <ul class="ticks css">' +
+'    <li><code>flex-direction: row | column</code> — define el eje principal.</li>' +
+'    <li><code>justify-content</code> — alinea en el eje principal (<code>center</code>, <code>space-between</code>, <code>flex-end</code>).</li>' +
+'    <li><code>align-items</code> — alinea en el eje perpendicular (<code>center</code>, <code>stretch</code>).</li>' +
+'    <li><code>flex-wrap: wrap</code> — permite que los ítems bajen a otra línea si no entran.</li>' +
+'    <li><code>gap: 1rem</code> — separación limpia solo entre elementos (no en los bordes externos).</li>' +
+'  </ul>' +
+'  <pre class="css"><code><span class="sel">.navbar</span> {\n' +
+'  <span class="prop">display</span>: <span class="val">flex</span>;\n' +
+'  <span class="prop">justify-content</span>: <span class="val">space-between</span>;\n' +
+'  <span class="prop">align-items</span>: <span class="val">center</span>;\n' +
+'  <span class="prop">flex-wrap</span>: <span class="val">wrap</span>;\n' +
+'  <span class="prop">gap</span>: <span class="val">12px</span>;\n' +
+'}</code></pre>' +
+'  <div class="note"><strong>Truco flex: 1:</strong> aplicá <code>flex: 1</code> a un hijo para que crezca y ocupe todo el espacio sobrante (muy útil en barras de búsqueda con botón al costado).</div>' +
+'</div>'},
+
+/* 17 · CSS 16 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">16</span><h2>CSS Grid: maquetación bidimensional</h2></header>' +
+'  <p class="lead">Grid crea grillas reales con filas y columnas simultáneas. La unidad <code>fr</code> (fracción) reparte el espacio disponible de forma proporcional.</p>' +
+'  <ul class="ticks css">' +
+'    <li><code>grid-template-columns: 1fr 2fr</code> — segunda columna mide el doble que la primera.</li>' +
+'    <li><code>repeat(auto-fit, minmax(240px, 1fr))</code> — grilla 100% responsive automática sin media queries.</li>' +
+'    <li><code>grid-column: span 2</code> — hace que una tarjeta destacada ocupe dos columnas.</li>' +
+'  </ul>' +
+'  <pre class="css"><code><span class="sel">.catalogo</span> {\n' +
+'  <span class="prop">display</span>: <span class="val">grid</span>;\n' +
+'  <span class="prop">grid-template-columns</span>: <span class="val">repeat(auto-fit, minmax(220px, 1fr))</span>;\n' +
+'  <span class="prop">gap</span>: <span class="val">1.25rem</span>;\n' +
+'}\n' +
+'<span class="sel">.destacado</span> { <span class="prop">grid-column</span>: <span class="val">1 / -1</span>; } <span class="c">/* ocupa todo el ancho */</span></code></pre>' +
+'  <div class="info"><strong>Combinación ganadora:</strong> usá <b>Grid</b> para la estructura general de tarjetas o secciones, y <b>Flexbox</b> dentro de cada tarjeta para alinear su título, precio y botón.</div>' +
+'</div>'},
+
+/* 18 · CSS 17 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">17</span><h2>Diseño Responsive (Mobile-First)</h2></header>' +
+'  <p class="lead">El enfoque <span class="marker-yellow">Mobile-First</span> diseña primero para pantallas chicas (estilos base) y usa <code>@media (min-width: ...)</code> para pantallas más grandes.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Breakpoint típico</th><th>Dispositivo</th><th>Ajuste habitual</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td>Base (&lt; 640px)</td><td>Celulares</td><td>1 columna, botones táctiles de mín. 44px alto.</td></tr>' +
+'      <tr><td><code>min-width: 768px</code></td><td>Tablets</td><td>2 columnas, menú horizontal visible.</td></tr>' +
+'      <tr><td><code>min-width: 1024px</code></td><td>Laptop / PC</td><td>3 o 4 columnas, contenedor centrado <code>max-width: 1200px</code>.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="css"><code><span class="sel">.contenedor</span> { <span class="prop">width</span>: <span class="val">min(92%, 1140px)</span>; <span class="prop">margin-inline</span>: <span class="val">auto</span>; }\n' +
+'<span class="sel">.grilla</span> { <span class="prop">display</span>: <span class="val">grid</span>; <span class="prop">gap</span>: <span class="val">1rem</span>; }\n\n' +
+'<span class="k">@media</span> (<span class="prop">min-width</span>: <span class="val">768px</span>) {\n' +
+'  <span class="sel">.grilla</span> { <span class="prop">grid-template-columns</span>: <span class="val">repeat(3, 1fr)</span>; }\n' +
+'}</code></pre>' +
+'  <div class="note"><strong>Atajo moderno:</strong> <code>width: min(92%, 1140px)</code> reemplaza tener que escribir <code>width: 92%; max-width: 1140px;</code>.</div>' +
+'</div>'},
+
+/* 19 · CSS 18 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">18</span><h2>Position, coordenadas y z-index</h2></header>' +
+'  <p class="lead">Saca elementos del flujo normal para crear cabeceras fijas, etiquetas sobre fotos o botones flotantes de WhatsApp.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Valor</th><th>Referencia de coordenadas (top/right/bottom/left)</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>static</code></td><td>Valor por defecto. Ignora <code>top</code>, <code>left</code> y <code>z-index</code>.</td></tr>' +
+'      <tr><td><code>relative</code></td><td>Se mueve respecto a sí mismo y sirve de ancla para hijos <code>absolute</code>.</td></tr>' +
+'      <tr><td><code>absolute</code></td><td>Se posiciona respecto al ancestro más cercano con <code>position</code> activo.</td></tr>' +
+'      <tr><td><code>fixed</code></td><td>Fijo respecto a la pantalla (no se mueve al hacer scroll).</td></tr>' +
+'      <tr><td><code>sticky</code></td><td>Fluye normal hasta tocar <code>top: 0</code>, donde queda pegado.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="css"><code><span class="sel">.tarjeta</span> { <span class="prop">position</span>: <span class="val">relative</span>; }\n' +
+'<span class="sel">.badge-oferta</span> { <span class="prop">position</span>: <span class="val">absolute</span>; <span class="prop">top</span>: <span class="val">10px</span>; <span class="prop">right</span>: <span class="val">10px</span>; }\n' +
+'<span class="sel">.btn-wsp</span> { <span class="prop">position</span>: <span class="val">fixed</span>; <span class="prop">bottom</span>: <span class="val">20px</span>; <span class="prop">right</span>: <span class="val">20px</span>; <span class="prop">z-index</span>: <span class="val">99</span>; }</code></pre>' +
+'  <div class="warn"><strong>Cuidado con overflow:</strong> <code>position: sticky</code> deja de funcionar si algún elemento contenedor padre tiene <code>overflow: hidden</code>.</div>' +
+'</div>'},
+
+/* 20 · CSS 19 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">19</span><h2>Pseudo-clases y pseudo-elementos</h2></header>' +
+'  <p class="lead">Las <b>pseudo-clases</b> (<code>:</code>) detectan estados dinámicos; los <b>pseudo-elementos</b> (<code>::</code>) crean sub-partes virtuales dentro de una etiqueta.</p>' +
+'  <ul class="ticks css">' +
+'    <li><code>:hover</code> y <code>:active</code> — al pasar el cursor y al presionar clic.</li>' +
+'    <li><code>:focus-visible</code> — marca el foco cuando el usuario navega con tecla <code>Tab</code>.</li>' +
+'    <li><code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(odd)</code> — selecciona hijos por posición.</li>' +
+'    <li><code>::before</code> y <code>::after</code> — insertan contenido decorativo antes o después del contenido real.</li>' +
+'  </ul>' +
+'  <pre class="css"><code><span class="sel">input:focus-visible</span> { <span class="prop">outline</span>: <span class="val">2px solid #2563eb</span>; <span class="prop">outline-offset</span>: <span class="val">2px</span>; }\n' +
+'<span class="sel">tbody tr:nth-child(even)</span> { <span class="prop">background</span>: <span class="val">#f8fafc</span>; }\n' +
+'<span class="sel">.precio::before</span> { <span class="prop">content</span>: <span class="val">"$ "</span>; <span class="prop">font-weight</span>: <span class="val">700</span>; }</code></pre>' +
+'  <div class="warn"><strong>Regla obligatoria:</strong> sin la propiedad <code>content: ""</code> (aunque esté vacía), los pseudo-elementos <code>::before</code> y <code>::after</code> nunca se renderizan.</div>' +
+'</div>'},
+
+/* 21 · CSS 20 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">20</span><h2>Sombras, bordes y degradados</h2></header>' +
+'  <p class="lead">Combinar bordes sutiles, radios consistentes y degradados suaves eleva la jerarquía visual sin recargar la interfaz.</p>' +
+'  <ul class="ticks css">' +
+'    <li><code>box-shadow: X Y difuminado expansión color</code> — sombra de caja.</li>' +
+'    <li><code>border-radius: 9999px</code> — convierte cualquier botón rectangular en píldora perfecta.</li>' +
+'    <li><code>linear-gradient(ángulo, color1, color2)</code> — funciona como imagen de fondo.</li>' +
+'    <li><code>object-fit: cover</code> — recorta fotos en contenedores fijos sin deformarlas.</li>' +
+'  </ul>' +
+'  <pre class="css"><code><span class="sel">.card</span> {\n' +
+'  <span class="prop">background</span>: <span class="val">#ffffff</span>;\n' +
+'  <span class="prop">border</span>: <span class="val">1px solid #e2e8f0</span>;\n' +
+'  <span class="prop">border-radius</span>: <span class="val">12px</span>;\n' +
+'  <span class="prop">box-shadow</span>: <span class="val">0 10px 25px -5px rgba(15, 23, 42, 0.1)</span>;\n' +
+'}\n' +
+'<span class="sel">.hero</span> { <span class="prop">background</span>: <span class="val">linear-gradient(135deg, #1e3a8a, #2563eb)</span>; }</code></pre>' +
+'  <div class="note"><strong>Para textos sobre fotos:</strong> aplicá un degradado oscuro encima de la imagen usando fondos múltiples: <code>background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url("foto.jpg");</code>.</div>' +
+'</div>'},
+
+/* 22 · CSS 21 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">21</span><h2>Transiciones y animaciones @keyframes</h2></header>' +
+'  <p class="lead"><code>transition</code> interpola suavemente entre dos estados (como un <code>:hover</code>); <code>@keyframes</code> define secuencias de varios pasos o en bucle.</p>' +
+'  <pre class="css"><code><span class="sel">.tarjeta</span> {\n' +
+'  <span class="prop">transition</span>: <span class="val">transform .25s ease, box-shadow .25s ease</span>;\n' +
+'}\n' +
+'<span class="sel">.tarjeta:hover</span> {\n' +
+'  <span class="prop">transform</span>: <span class="val">translateY(-4px)</span>;\n' +
+'  <span class="prop">box-shadow</span>: <span class="val">0 14px 30px rgba(0,0,0,.14)</span>;\n' +
+'}\n' +
+'<span class="k">@keyframes</span> <span class="sel">latido</span> {\n' +
+'  <span class="n">0%, 100%</span> { <span class="prop">transform</span>: <span class="val">scale(1)</span>; }\n' +
+'  <span class="n">50%</span>      { <span class="prop">transform</span>: <span class="val">scale(1.06)</span>; }\n' +
+'}\n' +
+'<span class="sel">.cta</span> { <span class="prop">animation</span>: <span class="val">latido 2s infinite</span>; }</code></pre>' +
+'  <div class="info"><strong>Rendimiento GPU:</strong> animá siempre <code>transform</code> (translate, scale, rotate) y <code>opacity</code>. Evitá animar <code>width</code>, <code>height</code> o <code>margin</code> porque obligan al navegador a recalcular toda la página.</div>' +
+'</div>'},
+
+/* 23 · CSS 22 */
+{ section:"Bloque 2 · CSS", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag css">22</span><h2>Variables CSS (Custom Properties)</h2></header>' +
+'  <p class="lead">Centralizan colores, radios y fuentes en <code>:root</code>. Si cambiás un color en un solo lugar, se actualiza todo el sitio al instante.</p>' +
+'  <pre class="css"><code><span class="sel">:root</span> {\n' +
+'  <span class="prop">--bg</span>: <span class="val">#ffffff</span>;\n' +
+'  <span class="prop">--texto</span>: <span class="val">#0f172a</span>;\n' +
+'  <span class="prop">--primario</span>: <span class="val">#2563eb</span>;\n' +
+'  <span class="prop">--radio</span>: <span class="val">10px</span>;\n' +
+'}\n' +
+'<span class="c">/* Modo oscuro cambiando solo las variables */</span>\n' +
+'<span class="sel">[data-tema="oscuro"]</span> { <span class="prop">--bg</span>: <span class="val">#0f172a</span>; <span class="prop">--texto</span>: <span class="val">#f8fafc</span>; }\n' +
+'<span class="sel">body</span> { <span class="prop">background</span>: <span class="val">var(--bg)</span>; <span class="prop">color</span>: <span class="val">var(--texto)</span>; }</code></pre>' +
+'  <div class="note"><strong>Interacción con JS:</strong> a diferencia de Sass, las variables CSS viven en el navegador y pueden leerse o modificarse dinámicamente con <code>document.documentElement.style.setProperty("--primario", "#e11d48")</code>.</div>' +
+'</div>'},
+
+/* 24 · JS 23 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">23</span><h2>Variables, tipos de datos y operadores</h2></header>' +
+'  <p class="lead">JavaScript aporta lógica e interactividad. Usá <code>const</code> por defecto (no permite reasignación) y <code>let</code> cuando el valor deba cambiar.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Tipo</th><th>Ejemplo</th><th>Observación clave</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>string</code></td><td><code>"Hola"</code>, <code>\'UY\'</code></td><td>Texto entre comillas simples, dobles o backticks.</td></tr>' +
+'      <tr><td><code>number</code></td><td><code>42</code>, <code>19.99</code></td><td>Enteros y decimales comparten el mismo tipo.</td></tr>' +
+'      <tr><td><code>boolean</code></td><td><code>true</code>, <code>false</code></td><td>Resultado de comparaciones lógicas.</td></tr>' +
+'      <tr><td><code>null</code> / <code>undefined</code></td><td>Vacío intencional / Sin asignar</td><td>Ambos evalúan como falsos en un <code>if</code>.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="js"><code><span class="k">const</span> IVA = <span class="n">0.22</span>;\n' +
+'<span class="k">let</span> subtotal = <span class="n">1000</span>;\n' +
+'<span class="k">const</span> total = subtotal * (<span class="n">1</span> + IVA); <span class="c">// 1220</span>\n\n' +
+'<span class="c">// Operadores lógicos: && (Y), || (O), ! (NO), ?? (respaldo si es null/undefined)</span>\n' +
+'<span class="k">const</span> alias = nombreUsuario ?? <span class="s">"Invitado"</span>;</code></pre>' +
+'  <div class="warn"><strong>Comparación estricta:</strong> usá siempre <code>===</code> y <code>!==</code> (comparan valor y tipo). Evitá <code>==</code> porque convierte tipos automáticamente y genera errores (<code>0 == ""</code> da <code>true</code>).</div>' +
+'</div>'},
+
+/* 25 · JS 24 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">24</span><h2>Condicionales y bucles</h2></header>' +
+'  <p class="lead">Permiten ejecutar distintos caminos según una condición y automatizar tareas repetitivas sobre listas de elementos.</p>' +
+'  <pre class="js"><code><span class="c">// Condicional if / else if / else</span>\n' +
+'<span class="k">if</span> (stock === <span class="n">0</span>) {\n' +
+'  estado = <span class="s">"Agotado"</span>;\n' +
+'} <span class="k">else if</span> (stock &lt; <span class="n">5</span>) {\n' +
+'  estado = <span class="s">"Últimas unidades"</span>;\n' +
+'} <span class="k">else</span> {\n' +
+'  estado = <span class="s">"Disponible"</span>;\n' +
+'}\n\n' +
+'<span class="c">// Operador ternario (ideal para asignaciones cortas)</span>\n' +
+'<span class="k">const</span> envio = total &gt;= <span class="n">2000</span> ? <span class="s">"Gratis"</span> : <span class="s">"$ 250"</span>;\n\n' +
+'<span class="c">// Bucle for...of para recorrer listas</span>\n' +
+'<span class="k">for</span> (<span class="k">const</span> prod <span class="k">of</span> productos) { console.<span class="sel">log</span>(prod.nombre); }</code></pre>' +
+'  <div class="note"><strong>Valores falsy:</strong> en un <code>if (valor)</code>, JS considera falsos únicamente a: <code>false</code>, <code>0</code>, <code>""</code> (string vacío), <code>null</code>, <code>undefined</code> y <code>NaN</code>. Todo lo demás es verdadero.</div>' +
+'</div>'},
+
+/* 26 · JS 25 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">25</span><h2>Funciones declaradas y flecha (Arrow)</h2></header>' +
+'  <p class="lead">Una función encapsula una lógica reutilizable: recibe <b>parámetros</b> de entrada, procesa datos y devuelve un resultado con <code>return</code>.</p>' +
+'  <pre class="js"><code><span class="c">// 1. Función clásica con parámetro por defecto</span>\n' +
+'<span class="k">function</span> <span class="sel">formatearPrecio</span>(monto, moneda = <span class="s">"$U"</span>) {\n' +
+'  <span class="k">return</span> <span class="s">`${moneda} ${monto.toLocaleString("es-UY")}`</span>;\n' +
+'}\n\n' +
+'<span class="c">// 2. Función flecha (arrow function) con retorno implícito</span>\n' +
+'<span class="k">const</span> <span class="sel">calcularDescuento</span> = (precio, porc) =&gt; precio - (precio * porc / <span class="n">100</span>);\n\n' +
+'console.<span class="sel">log</span>(<span class="sel">formatearPrecio</span>(<span class="sel">calcularDescuento</span>(<span class="n">2000</span>, <span class="n">15</span>))); <span class="c">// "$U 1.700"</span></code></pre>' +
+'  <div class="warn"><strong>Detalle de sintaxis:</strong> en una función flecha, si usás llaves <code>{ ... }</code> debés escribir <code>return</code> explícitamente. Sin llaves, devuelve el resultado de esa única expresión automáticamente.</div>' +
+'</div>'},
+
+/* 27 · JS 26 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">26</span><h2>Arrays y sus métodos esenciales</h2></header>' +
+'  <p class="lead">Los arrays almacenan colecciones ordenadas (empiezan en índice <code>0</code>). Sus métodos modernos reemplazan casi todos los bucles manuales.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Método</th><th>Qué devuelve</th><th>Caso de uso</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>.map(fn)</code></td><td>Nuevo array transformado</td><td>Convertir datos en tarjetas HTML o recalcular precios.</td></tr>' +
+'      <tr><td><code>.filter(fn)</code></td><td>Nuevo array filtrado</td><td>Buscador en vivo o filtrar por categoría.</td></tr>' +
+'      <tr><td><code>.find(fn)</code></td><td>El primer elemento que cumpla</td><td>Buscar un producto específico por su <code>id</code>.</td></tr>' +
+'      <tr><td><code>.reduce(fn, 0)</code></td><td>Un único valor acumulado</td><td>Sumar el importe total de un carrito de compras.</td></tr>' +
+'      <tr><td><code>.push()</code> / <code>.includes()</code></td><td>Agrega al final / Booleano</td><td>Añadir ítems o verificar si un valor existe.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="js"><code><span class="k">const</span> carrito = [{ <span class="a">nombre</span>:<span class="s">"Mate"</span>, <span class="a">precio</span>:<span class="n">900</span> }, { <span class="a">nombre</span>:<span class="s">"Termo"</span>, <span class="a">precio</span>:<span class="n">2500</span> }];\n' +
+'<span class="k">const</span> total = carrito.<span class="sel">reduce</span>((suma, item) =&gt; suma + item.precio, <span class="n">0</span>); <span class="c">// 3400</span>\n' +
+'<span class="k">const</span> caros = carrito.<span class="sel">filter</span>(item =&gt; item.precio &gt; <span class="n">1000</span>);</code></pre>' +
+'  <div class="info"><strong>Encadenamiento:</strong> podés encadenar métodos uno tras otro: <code>lista.filter(x =&gt; x.activo).map(x =&gt; x.nombre).join(", ")</code>.</div>' +
+'</div>'},
+
+/* 28 · JS 27 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">27</span><h2>Objetos, Optional Chaining y JSON</h2></header>' +
+'  <p class="lead">Los objetos representan entidades con pares <code>clave: valor</code>. <b>JSON</b> es el formato de texto estándar para intercambiar esos objetos con servidores y APIs.</p>' +
+'  <pre class="js"><code><span class="k">const</span> cliente = {\n' +
+'  <span class="a">id</span>: <span class="n">101</span>,\n' +
+'  <span class="a">nombre</span>: <span class="s">"Martín"</span>,\n' +
+'  <span class="a">contacto</span>: { <span class="a">ciudad</span>: <span class="s">"Montevideo"</span> }\n' +
+'};\n\n' +
+'<span class="c">// Optional chaining (?.) evita errores si una propiedad no existe</span>\n' +
+'console.<span class="sel">log</span>(cliente.contacto?.telefono ?? <span class="s">"Sin teléfono"</span>);\n\n' +
+'<span class="c">// Conversión Objeto ↔ Texto JSON</span>\n' +
+'<span class="k">const</span> textoJSON = JSON.<span class="sel">stringify</span>(cliente);\n' +
+'<span class="k">const</span> objetoRecuperado = JSON.<span class="sel">parse</span>(textoJSON);</code></pre>' +
+'  <div class="warn"><strong>Reglas estrictas de JSON:</strong> en un archivo <code>.json</code> todas las claves y textos van con <b>comillas dobles</b> (<code>"clave": "valor"</code>) y no se permiten comas finales ni comentarios.</div>' +
+'</div>'},
+
+/* 29 · JS 28 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">28</span><h2>Destructuring, Spread y Templates</h2></header>' +
+'  <p class="lead">Herramientas modernas de ES6+ que reducen código repetitivo y facilitan armar plantillas HTML dinámicas.</p>' +
+'  <pre class="js"><code><span class="c">// 1. Destructuring: extraer propiedades en variables sueltas</span>\n' +
+'<span class="k">const</span> { nombre, precio } = producto;\n\n' +
+'<span class="c">// 2. Spread (...): clonar o combinar sin mutar el original</span>\n' +
+'<span class="k">const</span> configFinal = { ...configBase, <span class="a">tema</span>: <span class="s">"oscuro"</span> };\n' +
+'<span class="k">const</span> todos = [...listaA, ...listaB];\n\n' +
+'<span class="c">// 3. Template literals (backticks ``): interpolación multilínea</span>\n' +
+'<span class="k">const</span> cardHTML = <span class="s">`&lt;div class="card"&gt;\n' +
+'  &lt;h3&gt;${nombre}&lt;/h3&gt;\n' +
+'  &lt;p&gt;Precio: $${precio}&lt;/p&gt;\n' +
+'&lt;/div&gt;`</span>;</code></pre>' +
+'  <div class="note"><strong>¿Por qué clonar con ...?</strong> En JS los objetos y arrays se copian por referencia. Si hacés <code>const b = a</code> y modificás <code>b</code>, también alterás <code>a</code>. Con <code>const b = [...a]</code> creás una copia independiente.</div>' +
+'</div>'},
+
+/* 30 · JS 29 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">29</span><h2>DOM: seleccionar y manipular el HTML</h2></header>' +
+'  <p class="lead">El <b>DOM</b> (<em>Document Object Model</em>) es la representación viva del HTML en memoria. JavaScript puede leerlo, modificar estilos o crear etiquetas nuevas.</p>' +
+'  <pre class="js"><code><span class="c">// Seleccionar uno o varios elementos con selectores CSS</span>\n' +
+'<span class="k">const</span> titulo = document.<span class="sel">querySelector</span>(<span class="s">"#titulo-principal"</span>);\n' +
+'<span class="k">const</span> botones = document.<span class="sel">querySelectorAll</span>(<span class="s">".btn-opcion"</span>);\n\n' +
+'<span class="c">// Modificar contenido, clases y atributos</span>\n' +
+'titulo.textContent = <span class="s">"Bienvenido al catálogo"</span>;\n' +
+'titulo.classList.<span class="sel">add</span>(<span class="s">"destacado"</span>);\n' +
+'titulo.classList.<span class="sel">toggle</span>(<span class="s">"oculto"</span>);\n\n' +
+'<span class="c">// Crear e insertar un elemento nuevo</span>\n' +
+'<span class="k">const</span> li = document.<span class="sel">createElement</span>(<span class="s">"li"</span>);\n' +
+'li.textContent = <span class="s">"Nuevo ítem"</span>;\n' +
+'document.<span class="sel">querySelector</span>(<span class="s">"ul"</span>).<span class="sel">appendChild</span>(li);</code></pre>' +
+'  <div class="warn"><strong>Seguridad (XSS):</strong> nunca insertes texto escrito por un usuario usando <code>innerHTML</code>, porque podría inyectar etiquetas <code>&lt;script&gt;</code> maliciosas. Para texto plano usá siempre <code>textContent</code>.</div>' +
+'</div>'},
+
+/* 31 · JS 30 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">30</span><h2>Eventos y delegación de eventos</h2></header>' +
+'  <p class="lead">Los eventos conectan las acciones del usuario (clics, escritura, envío de formularios, scroll) con funciones de respuesta.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Evento</th><th>Cuándo se dispara</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>"click"</code></td><td>Al hacer clic o tocar un botón/elemento.</td></tr>' +
+'      <tr><td><code>"input"</code></td><td>En tiempo real cada vez que cambia el valor de un campo.</td></tr>' +
+'      <tr><td><code>"submit"</code></td><td>Al enviar un <code>&lt;form&gt;</code> (con botón o tecla Enter).</td></tr>' +
+'      <tr><td><code>"keydown"</code></td><td>Al presionar una tecla (ej: <code>e.key === "Escape"</code>).</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="js"><code><span class="c">// Delegación: 1 solo listener en el padre sirve para botones dinámicos</span>\n' +
+'lista.<span class="sel">addEventListener</span>(<span class="s">"click"</span>, (e) =&gt; {\n' +
+'  <span class="k">const</span> btn = e.target.<span class="sel">closest</span>(<span class="s">"[data-borrar]"</span>);\n' +
+'  <span class="k">if</span> (!btn) <span class="k">return</span>;\n' +
+'  btn.<span class="sel">closest</span>(<span class="s">"li"</span>).<span class="sel">remove</span>();\n' +
+'});</code></pre>' +
+'  <div class="info"><strong>e.target.closest():</strong> si un botón tiene un ícono adentro y hacés clic sobre el ícono, <code>e.target</code> es el ícono. Usar <code>e.target.closest("button")</code> garantiza detectar siempre el botón completo.</div>' +
+'</div>'},
+
+/* 32 · JS 31 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">31</span><h2>Temporizadores: setTimeout y setInterval</h2></header>' +
+'  <p class="lead">Permiten programar acciones diferidas (como ocultar una notificación tras 3 segundos) o ejecutar tareas periódicas (relojes, carruseles automáticos).</p>' +
+'  <pre class="js"><code><span class="c">// Ejecutar una sola vez tras 2500 milisegundos (2.5 segundos)</span>\n' +
+'<span class="k">const</span> timerAviso = <span class="sel">setTimeout</span>(() =&gt; {\n' +
+'  aviso.classList.<span class="sel">remove</span>(<span class="s">"visible"</span>);\n' +
+'}, <span class="n">2500</span>);\n\n' +
+'<span class="c">// Repetir cada 1 segundo (1000 ms)</span>\n' +
+'<span class="k">let</span> seg = <span class="n">10</span>;\n' +
+'<span class="k">const</span> reloj = <span class="sel">setInterval</span>(() =&gt; {\n' +
+'  seg--;\n' +
+'  <span class="k">if</span> (seg &lt;= <span class="n">0</span>) <span class="sel">clearInterval</span>(reloj); <span class="c">// Detiene el ciclo</span>\n' +
+'}, <span class="n">1000</span>);</code></pre>' +
+'  <div class="note"><strong>Debounce en buscadores:</strong> en un buscador en vivo, cancelá el <code>clearTimeout(timer)</code> anterior antes de crear un nuevo <code>setTimeout(..., 300)</code> para esperar a que el usuario deje de tipear.</div>' +
+'</div>'},
+
+/* 33 · JS 32 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">32</span><h2>Asincronía: Async / Await y Fetch API</h2></header>' +
+'  <p class="lead">Consultar un servidor externo lleva tiempo. <code>async / await</code> permite esperar la respuesta sin bloquear la pantalla del usuario.</p>' +
+'  <pre class="js"><code><span class="k">async function</span> <span class="sel">enviarFormulario</span>(datos) {\n' +
+'  <span class="k">try</span> {\n' +
+'    <span class="k">const</span> res = <span class="k">await</span> <span class="sel">fetch</span>(<span class="s">"https://api.ejemplo.com/contacto"</span>, {\n' +
+'      <span class="a">method</span>: <span class="s">"POST"</span>,\n' +
+'      <span class="a">headers</span>: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },\n' +
+'      <span class="a">body</span>: JSON.<span class="sel">stringify</span>(datos)\n' +
+'    });\n' +
+'    <span class="k">if</span> (!res.ok) <span class="k">throw new</span> <span class="sel">Error</span>(<span class="s">"Error HTTP: "</span> + res.status);\n' +
+'    <span class="k">const</span> respuesta = <span class="k">await</span> res.<span class="sel">json</span>();\n' +
+'    console.<span class="sel">log</span>(<span class="s">"Éxito:"</span>, respuesta);\n' +
+'  } <span class="k">catch</span> (error) {\n' +
+'    console.<span class="sel">error</span>(<span class="s">"Fallo de conexión:"</span>, error.message);\n' +
+'  }\n' +
+'}</code></pre>' +
+'  <div class="warn"><strong>Detalle de fetch:</strong> <code>fetch()</code> solo salta al <code>catch</code> si se corta internet. Si el servidor devuelve un error <code>404</code> o <code>500</code>, tenés que verificar manualmente <code>if (!res.ok)</code>.</div>' +
+'</div>'},
+
+/* 34 · JS 33 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">33</span><h2>Clases y Programación Orientada a Objetos</h2></header>' +
+'  <p class="lead">Las clases funcionan como planos para fabricar múltiples instancias de un mismo componente con estado y métodos propios.</p>' +
+'  <pre class="js"><code><span class="k">class</span> <span class="sel">Carrito</span> {\n' +
+'  <span class="sel">constructor</span>() {\n' +
+'    <span class="k">this</span>.items = [];\n' +
+'  }\n' +
+'  <span class="sel">agregar</span>(producto) {\n' +
+'    <span class="k">this</span>.items.<span class="sel">push</span>(producto);\n' +
+'  }\n' +
+'  <span class="k">get</span> <span class="sel">total</span>() {\n' +
+'    <span class="k">return</span> <span class="k">this</span>.items.<span class="sel">reduce</span>((acc, p) =&gt; acc + p.precio, <span class="n">0</span>);\n' +
+'  }\n' +
+'}\n' +
+'<span class="k">const</span> miCarrito = <span class="k">new</span> <span class="sel">Carrito</span>();\n' +
+'miCarrito.<span class="sel">agregar</span>({ <span class="a">nombre</span>: <span class="s">"Yerba 1kg"</span>, <span class="a">precio</span>: <span class="n">240</span> });</code></pre>' +
+'  <div class="note"><strong>Getters:</strong> anteponer <code>get</code> a un método permite consultarlo como una propiedad (<code>miCarrito.total</code> sin paréntesis) calculando su valor al momento.</div>' +
+'</div>'},
+
+/* 35 · JS 34 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">34</span><h2>Persistencia con localStorage</h2></header>' +
+'  <p class="lead"><code>localStorage</code> guarda información en el navegador del usuario (hasta ~5 MB) que sobrevive aunque cierre la pestaña o apague el equipo.</p>' +
+'  <pre class="js"><code><span class="c">// Guardar un array u objeto convirtiéndolo a JSON</span>\n' +
+'<span class="k">const</span> guardarCarrito = (lista) =&gt; {\n' +
+'  localStorage.<span class="sel">setItem</span>(<span class="s">"carrito_v1"</span>, JSON.<span class="sel">stringify</span>(lista));\n' +
+'};\n\n' +
+'<span class="c">// Leer con respaldo seguro por si es la primera visita</span>\n' +
+'<span class="k">const</span> leerCarrito = () =&gt; {\n' +
+'  <span class="k">const</span> raw = localStorage.<span class="sel">getItem</span>(<span class="s">"carrito_v1"</span>);\n' +
+'  <span class="k">return</span> raw ? JSON.<span class="sel">parse</span>(raw) : [];\n' +
+'};</code></pre>' +
+'  <div class="warn"><strong>Seguridad:</strong> <code>localStorage</code> es visible desde las herramientas de desarrollador del navegador. Nunca guardes contraseñas, claves privadas ni datos sensibles ahí.</div>' +
+'</div>'},
+
+/* 36 · JS 35 */
+{ section:"Bloque 3 · JavaScript", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag js">35</span><h2>Módulos ES (import / export)</h2></header>' +
+'  <p class="lead">Dividir un proyecto grande en archivos pequeños y especializados evita conflictos de variables globales y facilita encontrar cada función.</p>' +
+'  <pre class="js"><code><span class="c">// archivo: js/formato.js</span>\n' +
+'<span class="k">export const</span> <span class="sel">moneda</span> = n =&gt; <span class="s">`$ ${Number(n).toFixed(2)}`</span>;\n' +
+'<span class="k">export default function</span> <span class="sel">saludar</span>() { <span class="k">return</span> <span class="s">"Listo"</span>; }\n\n' +
+'<span class="c">// archivo: js/main.js</span>\n' +
+'<span class="k">import</span> saludar, { moneda } <span class="k">from</span> <span class="s">"./formato.js"</span>;</code></pre>' +
+'  <div class="warn"><strong>Requisitos de los módulos:</strong> en el HTML debés cargar el script con <code>&lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;</code> (ya incluye <code>defer</code> automáticamente). Además, requiere abrir la web mediante un servidor local (como Live Server), no con doble clic <code>file://</code>.</div>' +
+'</div>'},
+
+/* 37 · PROYECTO 36 */
+{ section:"Bloque 4 · Proyecto", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">36</span><h2>Proyecto real · HTML + CSS base</h2></header>' +
+'  <p class="lead">Uniendo los tres lenguajes: estructura semántica limpia y hoja de estilos moderna lista para escalar.</p>' +
+'  <pre><code><span class="t">&lt;!doctype html&gt;&lt;html</span> <span class="a">lang</span>=<span class="s">"es"</span><span class="t">&gt;&lt;head&gt;</span>\n' +
+'<span class="t">&lt;meta</span> <span class="a">charset</span>=<span class="s">"UTF-8"</span><span class="t">&gt;&lt;meta</span> <span class="a">name</span>=<span class="s">"viewport"</span> <span class="a">content</span>=<span class="s">"width=device-width,initial-scale=1"</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;title&gt;</span>Catálogo Online<span class="t">&lt;/title&gt;&lt;link</span> <span class="a">rel</span>=<span class="s">"stylesheet"</span> <span class="a">href</span>=<span class="s">"css/styles.css"</span><span class="t">&gt;</span>\n' +
+'<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"js/app.js"</span> <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;</span>\n' +
+'  <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"top"</span><span class="t">&gt;&lt;h1&gt;</span>Tienda Web<span class="t">&lt;/h1&gt;&lt;/header&gt;</span>\n' +
+'  <span class="t">&lt;main</span> <span class="a">class</span>=<span class="s">"wrap"</span><span class="t">&gt;&lt;div</span> <span class="a">id</span>=<span class="s">"grilla"</span> <span class="a">class</span>=<span class="s">"grid"</span><span class="t">&gt;&lt;/div&gt;&lt;/main&gt;</span>\n' +
+'<span class="t">&lt;/body&gt;&lt;/html&gt;</span></code></pre>' +
+'  <pre class="css"><code><span class="sel">*</span>{<span class="prop">box-sizing</span>:<span class="val">border-box</span>;<span class="prop">margin</span>:<span class="val">0</span>}\n' +
+'<span class="sel">body</span>{<span class="prop">font-family</span>:<span class="val">system-ui</span>;<span class="prop">background</span>:<span class="val">#fff</span>;<span class="prop">color</span>:<span class="val">#111827</span>}\n' +
+'<span class="sel">.wrap</span>{<span class="prop">width</span>:<span class="val">min(94%,1100px)</span>;<span class="prop">margin</span>:<span class="val">1.5rem auto</span>}\n' +
+'<span class="sel">.grid</span>{<span class="prop">display</span>:<span class="val">grid</span>;<span class="prop">grid-template-columns</span>:<span class="val">repeat(auto-fit,minmax(220px,1fr))</span>;<span class="prop">gap</span>:<span class="val">1rem</span>}</code></pre>' +
+'</div>'},
+
+/* 38 · PROYECTO 37 */
+{ section:"Bloque 4 · Proyecto", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">37</span><h2>Proyecto real · Renderizado JS y carpetas</h2></header>' +
+'  <p class="lead">Separar los datos de la vista permite agregar o editar productos modificando solo un array en JavaScript.</p>' +
+'  <pre class="js"><code><span class="k">const</span> items = [{ <span class="a">nombre</span>: <span class="s">"Servicio Web"</span>, <span class="a">precio</span>: <span class="n">5000</span> }];\n' +
+'<span class="k">const</span> grilla = document.<span class="sel">querySelector</span>(<span class="s">"#grilla"</span>);\n' +
+'grilla.innerHTML = items.<span class="sel">map</span>(p =&gt; <span class="s">`&lt;article class="card"&gt;\n' +
+'  &lt;h2&gt;${p.nombre}&lt;/h2&gt;&lt;p&gt;$ ${p.precio}&lt;/p&gt;\n' +
+'&lt;/article&gt;`</span>).<span class="sel">join</span>(<span class="s">""</span>);</code></pre>' +
+'  <pre class="pro"><code>mi-proyecto/\n' +
+'├── index.html       <span class="c"># Página principal (siempre se llama así)</span>\n' +
+'├── css/styles.css   <span class="c"># Hojas de estilo</span>\n' +
+'├── js/app.js        <span class="c"># Lógica e interactividad</span>\n' +
+'└── img/             <span class="c"># Imágenes optimizadas (.webp / .png)</span></code></pre>' +
+'  <div class="warn"><strong>Sensibilidad a mayúsculas:</strong> en Windows <code>Foto.JPG</code> y <code>foto.jpg</code> parecen iguales, pero en servidores Linux (como Vercel) son archivos distintos y la imagen se romperá. Usá siempre <b>minúsculas y guiones</b>.</div>' +
+'</div>'},
+
+/* 39 · PROYECTO 38 */
+{ section:"Bloque 4 · Deploy", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">38</span><h2>Control de versiones con Git y GitHub</h2></header>' +
+'  <p class="lead">Git guarda un historial completo de cada cambio en tu código, permitiéndote volver atrás si algo falla y sincronizar con la nube en GitHub.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Comando</th><th>Acción</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>git init</code></td><td>Inicializa un repositorio local en la carpeta del proyecto.</td></tr>' +
+'      <tr><td><code>git status</code></td><td>Muestra qué archivos fueron modificados o agregados.</td></tr>' +
+'      <tr><td><code>git add .</code></td><td>Prepara todos los cambios para la próxima captura.</td></tr>' +
+'      <tr><td><code>git commit -m "msg"</code></td><td>Guarda una versión estable con un mensaje descriptivo.</td></tr>' +
+'      <tr><td><code>git push</code></td><td>Sube tus commits locales al repositorio remoto en GitHub.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="pro"><code>git init\n' +
+'git add .\n' +
+'git commit -m "Primera versión del sitio"\n' +
+'git branch -M main\n' +
+'git remote add origin https://github.com/usuario/mi-web.git\n' +
+'git push -u origin main</code></pre>' +
+'  <div class="info"><strong>Archivo .gitignore:</strong> creá un archivo llamado <code>.gitignore</code> para excluir carpetas pesadas o temporales (como <code>node_modules/</code> o <code>.DS_Store</code>) antes de hacer <code>git add .</code>.</div>' +
+'</div>'},
+
+/* 40 · PROYECTO 39 */
+{ section:"Bloque 4 · Deploy", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">39</span><h2>Publicar gratis en Vercel (CI/CD)</h2></header>' +
+'  <p class="lead">Vercel conecta directamente con tu repositorio de GitHub y publica tu sitio en servidores globales con certificado HTTPS automático.</p>' +
+'  <ul class="ticks pro">' +
+'    <li><b>Paso 1:</b> Verificá que el archivo principal en la raíz se llame exactamente <code>index.html</code>.</li>' +
+'    <li><b>Paso 2:</b> Ingresá a <b>vercel.com</b> con tu cuenta de GitHub y presioná <em>Add New → Project</em>.</li>' +
+'    <li><b>Paso 3:</b> Seleccioná tu repositorio y hacé clic en <em>Deploy</em> (para sitios HTML/CSS/JS puros no requiere configuración extra).</li>' +
+'    <li><b>Paso 4:</b> Despliegue continuo: cada vez que hagas <code>git push</code>, Vercel actualizará la web automáticamente en ~15 segundos.</li>' +
+'  </ul>' +
+'  <div class="note"><strong>Dominio personalizado:</strong> desde la pestaña <em>Settings → Domains</em> de tu proyecto en Vercel podés vincular un dominio propio (como <code>.com</code> o <code>.com.uy</code>) apuntando los registros DNS A y CNAME.</div>' +
+'</div>'},
+
+/* 41 · PROYECTO 40 */
+{ section:"Bloque 4 · Calidad", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">40</span><h2>Auditoría final y checklist profesional</h2></header>' +
+'  <p class="lead">Antes de entregar un trabajo a un cliente o compartir tu enlace, verificá estos 6 puntos esenciales de calidad:</p>' +
+'  <div class="cards">' +
+'    <div class="card"><h4>1. Semántica y SEO</h4><p>Un único <code>&lt;h1&gt;</code>, título único, <code>meta description</code> y etiquetas <code>og:*</code> completas.</p></div>' +
+'    <div class="card"><h4>2. Imágenes optimizadas</h4><p>Todas con atributo <code>alt</code> descriptivo, peso ligero (&lt; 250 KB) y rutas relativas válidas.</p></div>' +
+'    <div class="card"><h4>3. Responsive real</h4><p>Probado en vista móvil (360px) sin barra de desplazamiento horizontal ni textos cortados.</p></div>' +
+'    <div class="card"><h4>4. Enlaces y formularios</h4><p>Todos los botones de WhatsApp, teléfonos, correos y envíos de formulario verificados.</p></div>' +
+'    <div class="card"><h4>5. Consola limpia</h4><p>Abrir DevTools (<code>F12</code> → Console) y confirmar que no existan errores en rojo.</p></div>' +
+'    <div class="card"><h4>6. Velocidad y HTTPS</h4><p>Candado SSL activo y carga rápida en conexiones de datos móviles.</p></div>' +
+'  </div>' +
+'  <div class="info"><strong>Atajo de oro:</strong> presioná <code>F12</code> (o clic derecho → <em>Inspeccionar</em>) en cualquier página de internet para ver su HTML, probar cambios CSS en vivo y aprender cómo están construidas.</div>' +
+'</div>'},
+
+/* 42 · CIERRE */
+{ section:"Cierre", isCover:true, html:
+'<div class="page-inner" style="justify-content:center;align-items:center;text-align:center;background:#fffefb">' +
+'  <div style="font-size:.7em;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#e44d26;margin-bottom:.9em">' +
+'    CUADERNOLA · MIS APUNTES' +
+'  </div>' +
+'  <div style="font-family:Georgia,serif;font-size:2.4em;font-weight:700;line-height:1.12;color:#151722;margin-bottom:.5em">' +
+'    Anotar, probar<br>y construir' +
+'  </div>' +
+'  <p style="max-width:22em;font-size:.92em;color:#4a4e61;line-height:1.62">' +
+'    La mejor forma de dominar HTML, CSS y JavaScript es experimentar en tu propio editor, romper cosas, inspeccionar el código y publicar proyectos reales.' +
+'  </p>' +
+'  <div style="margin-top:2em;padding-top:1.1em;border-top:2px solid #151722;font-size:.72em;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#151722">' +
+'    HTML5 · CSS3 · JAVASCRIPT · DEPLOY' +
+'  </div>' +
+'</div>'}
+];
+
+const book         = document.getElementById('book');
+const pageLeft     = document.getElementById('pageLeft');
+const pageRight    = document.getElementById('pageRight');
+const shadowLeft   = document.getElementById('shadowLeft');
+const shadowRight  = document.getElementById('shadowRight');
+const sheet        = document.getElementById('sheet');
+const faceFront    = document.getElementById('faceFront');
+const faceBack     = document.getElementById('faceBack');
+const N            = P.length;
+const MAX_SPREAD   = Math.floor(N / 2);
+const DURATION     = 820;
+
+let current      = 0;
+let animating    = false;
+let isMobileFull = false;
+let soundEnabled = false;
+let audioCtx     = null;
+let onlyFavs     = false;
+
+let favorites = [];
+try {
+  favorites = JSON.parse(localStorage.getItem('cuadernola_favs') || '[]');
+} catch (_) { favorites = []; }
+
+function playPaperSound() {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const len = Math.floor(audioCtx.sampleRate * 0.085);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * 0.14;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 0.8;
+    src.connect(filter);
+    filter.connect(audioCtx.destination);
+    src.start();
+  } catch (_) {}
+}
+
+function toggleFav(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const pos = favorites.indexOf(idx);
+  if (pos === -1) favorites.push(idx);
+  else favorites.splice(pos, 1);
+  try { localStorage.setItem('cuadernola_favs', JSON.stringify(favorites)); } catch (_) {}
+  renderStatic();
+  if (searchModal.classList.contains('open')) renderSearch(searchInput.value);
+}
+
+function attachCopy(root) {
+  root.querySelectorAll('pre').forEach(function(pre) {
+    if (pre.querySelector('.copy-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copiar';
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const codeEl = pre.querySelector('code');
+      const txt = codeEl ? codeEl.innerText : '';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = '✓';
+      setTimeout(function() { btn.textContent = 'Copiar'; }, 1200);
+    });
+    pre.appendChild(btn);
+  });
+}
+
+function renderPage(idx, side) {
+  const item = P[idx];
+  if (!item) return '';
+  const isIntro = idx === 1;
+  const coverCls = item.isCover ? ' is-cover' : '';
+  const showFooter = !item.isCover && !isIntro;
+  const contentNum = String(Math.max(1, idx - 1)).padStart(2, '0');
+  const isFav = favorites.indexOf(idx) !== -1;
+  return '<div class="page-wrap page-' + side + coverCls + '">' +
+    '<div class="running-head">' +
+      '<span>CUADERNOLA · MIS APUNTES</span>' +
+      '<span>' + item.section + '</span>' +
+    '</div>' +
+    item.html +
+    (showFooter
+      ? '<div class="running-foot">' +
+          '<span>HTML · CSS · JAVASCRIPT</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px">' +
+            'HOJA ' + contentNum +
+            '<button type="button" class="fav-btn' + (isFav ? ' active' : '') + '" onclick="toggleFav(' + idx + ', event)" title="Guardar en favoritas">' + (isFav ? '★' : '☆') + '</button>' +
+          '</span>' +
+        '</div>'
+      : '') +
+  '</div>';
+}
+
+function setShadowByProgress(progress, dir) {
+  const intensity = Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI);
+  if (dir === 'next') {
+    shadowRight.style.opacity = (intensity * 0.85).toFixed(2);
+    shadowLeft.style.opacity = (Math.max(0, progress - 0.35) * 0.7).toFixed(2);
+  } else {
+    shadowLeft.style.opacity = (intensity * 0.85).toFixed(2);
+    shadowRight.style.opacity = (Math.max(0, (1 - progress) - 0.35) * 0.7).toFixed(2);
+  }
+}
+
+function clearShadows() {
+  shadowLeft.style.opacity = '0';
+  shadowRight.style.opacity = '0';
+}
+
+function renderStatic() {
+  if (isMobileFull) {
+    pageLeft.innerHTML  = '';
+    pageRight.innerHTML = renderPage(current, 'right');
+  } else {
+    pageLeft.innerHTML  = current === 0 ? '' : renderPage(2 * current - 1, 'left');
+    pageRight.innerHTML = renderPage(2 * current, 'right');
+  }
+  attachCopy(book);
+}
+
+function goToPage(pageIdx) {
+  if (animating) return;
+  const p = Math.max(0, Math.min(N - 1, pageIdx));
+  current = isMobileFull ? p : Math.ceil(p / 2);
+  playPaperSound();
+  renderStatic();
+}
+
+function goNext() {
+  const maxStep = isMobileFull ? N - 1 : MAX_SPREAD;
+  if (animating || current >= maxStep) return;
+  playPaperSound();
+  if (isMobileFull) {
+    current++;
+    renderStatic();
+    return;
+  }
+  animating = true;
+  const s = current;
+  faceFront.innerHTML = renderPage(2 * s, 'right');
+  faceBack.innerHTML  = renderPage(2 * s + 1, 'left');
+  pageLeft.innerHTML  = renderPage(2 * s + 1, 'left');
+  pageRight.innerHTML = renderPage(2 * s + 2, 'right');
+  attachCopy(book);
+  sheet.style.transition = 'none';
+  sheet.style.transform  = 'rotateY(0deg)';
+  sheet.style.visibility = 'visible';
+  setShadowByProgress(0.3, 'next');
+  void sheet.offsetWidth;
+  sheet.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.36,.04,.2,1)';
+  sheet.style.transform  = 'rotateY(-180deg)';
+  current++;
+  setTimeout(function () {
+    sheet.style.transition = 'none';
+    sheet.style.transform  = 'rotateY(0deg)';
+    sheet.style.visibility = 'hidden';
+    clearShadows();
+    animating = false;
+  }, DURATION + 20);
+}
+
+function goPrev() {
+  if (animating || current <= 0) return;
+  playPaperSound();
+  if (isMobileFull) {
+    current--;
+    renderStatic();
+    return;
+  }
+  animating = true;
+  const s = current;
+  faceFront.innerHTML = renderPage(2 * s - 2, 'right');
+  faceBack.innerHTML  = renderPage(2 * s - 1, 'left');
+  pageLeft.innerHTML  = current - 1 === 0 ? '' : renderPage(2 * current - 3, 'left');
+  attachCopy(book);
+  sheet.style.transition = 'none';
+  sheet.style.transform  = 'rotateY(-180deg)';
+  sheet.style.visibility = 'visible';
+  setShadowByProgress(0.7, 'prev');
+  void sheet.offsetWidth;
+  sheet.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.36,.04,.2,1)';
+  sheet.style.transform  = 'rotateY(0deg)';
+  current--;
+  setTimeout(function () {
+    sheet.style.transition = 'none';
+    sheet.style.transform  = 'rotateY(0deg)';
+    sheet.style.visibility = 'hidden';
+    pageRight.innerHTML = renderPage(2 * current, 'right');
+    clearShadows();
+    attachCopy(book);
+    animating = false;
+  }, DURATION + 20);
+}
+
+/* Arrastre interactivo de hoja con mouse o dedo (en escritorio) */
+let dragState = null;
+function startDrag(dir, clientX) {
+  if (animating || isMobileFull) return;
+  if (dir === 'next' && current >= MAX_SPREAD) return;
+  if (dir === 'prev' && current <= 0) return;
+  const rect = book.getBoundingClientRect();
+  const halfW = rect.width / 2;
+  dragState = { dir: dir, startX: clientX, halfW: halfW, progress: 0, moved: false };
+  if (dir === 'next') {
+    faceFront.innerHTML = renderPage(2 * current, 'right');
+    faceBack.innerHTML  = renderPage(2 * current + 1, 'left');
+    pageLeft.innerHTML  = renderPage(2 * current + 1, 'left');
+    pageRight.innerHTML = renderPage(2 * current + 2, 'right');
+    sheet.style.transition = 'none';
+    sheet.style.transform  = 'rotateY(0deg)';
+    sheet.style.visibility = 'visible';
+  } else {
+    faceFront.innerHTML = renderPage(2 * current - 2, 'right');
+    faceBack.innerHTML  = renderPage(2 * current - 1, 'left');
+    pageLeft.innerHTML  = current - 1 === 0 ? '' : renderPage(2 * current - 3, 'left');
+    sheet.style.transition = 'none';
+    sheet.style.transform  = 'rotateY(-180deg)';
+    sheet.style.visibility = 'visible';
+  }
+  attachCopy(book);
+}
+
+function moveDrag(clientX) {
+  if (!dragState) return;
+  const dx = clientX - dragState.startX;
+  if (Math.abs(dx) > 4) dragState.moved = true;
+  let prog = 0;
+  if (dragState.dir === 'next') {
+    prog = Math.max(0, Math.min(1, -dx / dragState.halfW));
+  } else {
+    prog = Math.max(0, Math.min(1, dx / dragState.halfW));
+  }
+  dragState.progress = prog;
+  const angle = dragState.dir === 'next' ? (-180 * prog) : (-180 * (1 - prog));
+  sheet.style.transform = 'rotateY(' + angle.toFixed(1) + 'deg)';
+  setShadowByProgress(prog, dragState.dir);
+}
+
+function endDrag() {
+  if (!dragState) return;
+  const { dir, progress, moved } = dragState;
+  dragState = null;
+  if (!moved) {
+    sheet.style.visibility = 'hidden';
+    clearShadows();
+    if (dir === 'next') goNext();
+    else goPrev();
+    return;
+  }
+  const commit = progress > 0.35;
+  animating = true;
+  sheet.style.transition = 'transform 340ms cubic-bezier(.22,.8,.36,1)';
+  if (dir === 'next') {
+    if (commit) {
+      sheet.style.transform = 'rotateY(-180deg)';
+      current++;
+      playPaperSound();
+    } else {
+      sheet.style.transform = 'rotateY(0deg)';
+      pageRight.innerHTML = renderPage(2 * current, 'right');
+    }
+  } else {
+    if (commit) {
+      sheet.style.transform = 'rotateY(0deg)';
+      current--;
+      playPaperSound();
+    } else {
+      sheet.style.transform = 'rotateY(-180deg)';
+    }
+  }
+  setTimeout(function () {
+    sheet.style.transition = 'none';
+    sheet.style.transform = 'rotateY(0deg)';
+    sheet.style.visibility = 'hidden';
+    renderStatic();
+    clearShadows();
+    animating = false;
+  }, 360);
+}
+
+document.getElementById('zoneNext').addEventListener('mousedown', function(e) { e.preventDefault(); startDrag('next', e.clientX); });
+document.getElementById('zonePrev').addEventListener('mousedown', function(e) { e.preventDefault(); startDrag('prev', e.clientX); });
+window.addEventListener('mousemove', function(e) { if (dragState) moveDrag(e.clientX); });
+window.addEventListener('mouseup', function() { if (dragState) endDrag(); });
+
+document.getElementById('btnGoIndex').addEventListener('click', function() { goToPage(1); });
+document.getElementById('btnToggleSound').addEventListener('click', function() {
+  soundEnabled = !soundEnabled;
+  this.textContent = soundEnabled ? '🔊 Papel' : '🔇 Papel';
+  if (soundEnabled) playPaperSound();
+});
+
+const searchModal = document.getElementById('searchModal');
+const searchInput = document.getElementById('searchInput');
+const searchList  = document.getElementById('searchList');
+const btnFilterFavs = document.getElementById('btnFilterFavs');
+
+function renderSearch(q) {
+  const term = q.trim().toLowerCase();
+  const rows = P.map(function(p, idx) {
+    const d = document.createElement('div');
+    d.innerHTML = p.html;
+    const h2El = d.querySelector('h2');
+    const h2 = h2El ? h2El.textContent : p.section;
+    return { idx: idx, h2: h2, section: p.section, txt: d.textContent.toLowerCase(), isFav: favorites.indexOf(idx) !== -1 };
+  }).filter(function(r) {
+    if (r.idx < 2 || r.idx > N - 2) return false;
+    if (onlyFavs && !r.isFav) return false;
+    return !term || r.txt.indexOf(term) !== -1;
+  });
+  if (!rows.length) {
+    searchList.innerHTML = '<div style="padding:12px;text-align:center;color:#64748b">' + (onlyFavs ? 'No tenés hojas guardadas aún' : 'Sin resultados') + '</div>';
+    return;
+  }
+  searchList.innerHTML = rows.map(function(r) {
+    return '<div class="search-row" onclick="goToPage(' + r.idx + ');searchModal.classList.remove(\'open\')">' +
+      '<span>' + (r.isFav ? '<span style="color:#eab308">★</span> ' : '') + '<strong>' + String(r.idx - 1).padStart(2, '0') + '.</strong> ' + r.h2 + '</span>' +
+      '<small style="color:#64748b">' + r.section + '</small>' +
+    '</div>';
+  }).join('');
+}
+
+btnFilterFavs.addEventListener('click', function() {
+  onlyFavs = !onlyFavs;
+  this.classList.toggle('active', onlyFavs);
+  renderSearch(searchInput.value);});
+
+document.getElementById('btnOpenSearch').addEventListener('click', function() {
+  searchModal.classList.add('open');
+  searchInput.value = '';
+  renderSearch('');
+  setTimeout(function() { searchInput.focus(); }, 40);
+});
+document.getElementById('searchClose').addEventListener('click', function() {
+  searchModal.classList.remove('open');
+});
+searchModal.addEventListener('click', function(e) {
+  if (e.target === searchModal) searchModal.classList.remove('open');
+});
+searchInput.addEventListener('input', function(e) {
+  renderSearch(e.target.value);
+});
+
+document.addEventListener('keydown', function (e) {
+  if (searchModal.classList.contains('open')) {
+    if (e.key === 'Escape') searchModal.classList.remove('open');
+    return;
+  }
+  if (e.key === '/') { e.preventDefault(); document.getElementById('btnOpenSearch').click(); }
+  else if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) !== -1) { e.preventDefault(); goNext(); }
+  else if (['ArrowLeft', 'PageUp'].indexOf(e.key) !== -1)    { e.preventDefault(); goPrev(); }
+  else if (e.key === 'Home' && !animating) { current = 0; renderStatic(); }
+  else if (e.key === 'End'  && !animating) { current = isMobileFull ? N - 1 : MAX_SPREAD; renderStatic(); }
+});
+
+let touchX = null;
+book.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+book.addEventListener('touchend', function (e) {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) { dx < 0 ? goNext() : goPrev(); }
+  touchX = null;
+}, { passive: true });
+
+const RATIO = 1.62;
+function resize() {
+  const availW = window.innerWidth - 4;
+  const availH = window.innerHeight - 4;
+  const prevMobile = isMobileFull;
+  isMobileFull = window.innerWidth <= 700;
+  book.classList.toggle('mobile-full', isMobileFull);
+
+  if (prevMobile !== isMobileFull) {
+    current = isMobileFull ? Math.min(N - 1, current * 2) : Math.floor(current / 2);}
+
+  if (isMobileFull) {
+    book.style.width    = availW + 'px';
+    book.style.height   = availH + 'px';
+    book.style.fontSize = Math.max(12, Math.min(15, availW / 27)) + 'px';
+  } else {
+    let w = availW;
+    let h = w / RATIO;
+    if (h > availH) { h = availH; w = h * RATIO; }
+    book.style.width    = w + 'px';
+    book.style.height   = h + 'px';
+    book.style.fontSize = (w / 76) + 'px';  }
+  renderStatic();}
+window.addEventListener('resize', resize);
+resize();</script></body></html>
