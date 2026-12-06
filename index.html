@@ -6,7 +6,7 @@
 <title>Cuadernola Programación · HTML + CSS + JS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden}
 body{
   background:
     radial-gradient(1600px 900px at 50% -15%, #2d3142 0%, transparent 60%),
@@ -15,6 +15,13 @@ body{
   display:flex;align-items:center;justify-content:center;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   color:#1e2029;
+  user-select:none;-webkit-user-select:none;
+  transition:filter .3s ease;
+}
+body.night-reading .page-wrap,
+body.night-reading .cover,
+body.night-reading .face{
+  filter:brightness(.86) contrast(1.04) sepia(.12);
 }
 .book{
   position:relative;border-radius:8px;
@@ -37,7 +44,6 @@ body{
     inset 30px 0 44px -30px rgba(20,25,45,.42),
     2px 0 0 #ece8d8, 4px 0 0 #d8d2be, 6px 0 0 #fffdf5, 8px 0 10px rgba(0,0,0,.45);
 }
-/* Sombra dinámica proyectada sobre la página inferior al girar */
 .page-shadow{
   position:absolute;top:0;bottom:0;width:45%;pointer-events:none;z-index:12;
   opacity:0;transition:opacity .12s ease;
@@ -70,7 +76,6 @@ body{
   transform:rotateY(180deg);border-radius:8px 0 0 8px;
   box-shadow:inset -32px 0 46px -28px rgba(20,25,45,.48), -6px 0 24px rgba(0,0,0,.25);
 }
-/* Reflejo y pliegue realista en el lomo/borde de la hoja que gira */
 .face-front::before,
 .face-back::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:25;
@@ -86,7 +91,7 @@ body{
   width:100%;height:100%;background-color:#fffefb;
   background-image:
     linear-gradient(90deg,transparent 3.1em,rgba(225,70,70,.24) 3.1em,rgba(225,70,70,.24) 3.24em,transparent 3.24em),
-    repeating-linear-gradient(180deg,transparent 0,transparent 1.68em,rgba(72,125,215,.13) 1.68em,rgba(72,125,215,.13) 1.74em);
+    repeating-linear-gradient(180deg,transparent 0,transparent 1.68em,rgba(72,125,215,.16) 1.68em,rgba(72,125,215,.16) 1.74em);
   position:relative;display:flex;flex-direction:column;
 }
 .page-wrap::after{
@@ -112,19 +117,64 @@ body{
   margin-top:auto;flex-shrink:0;font-variant-numeric:tabular-nums;position:relative;z-index:2;
 }
 .page-left .running-foot{flex-direction:row-reverse}
-.fav-btn{
-  background:none;border:none;cursor:pointer;font-size:1.15em;line-height:1;
-  color:#cbd5e1;transition:transform .15s ease, color .15s ease;padding:0 2px;
+.fav-btn,.note-toggle-btn{
+  background:none;border:none;cursor:pointer;font-size:1.12em;line-height:1;
+  color:#94a3b8;transition:transform .15s ease, color .15s ease;padding:0 3px;
 }
-.fav-btn:hover{transform:scale(1.18)}
+.fav-btn:hover,.note-toggle-btn:hover{transform:scale(1.18)}
 .fav-btn.active{color:#eab308}
+.note-toggle-btn.has-note{color:#2563eb}
 
 .page-inner{
   flex:1;padding:1.05em 2.1em .85em 3.7em;display:flex;flex-direction:column;
-  overflow-y:auto;overflow-x:hidden;position:relative;z-index:2;user-select:text;-webkit-user-select:text;
+  overflow-y:auto;overflow-x:hidden;position:relative;z-index:2;
 }
 .page-inner::-webkit-scrollbar{width:4px}
 .page-inner::-webkit-scrollbar-thumb{background:rgba(72,125,215,.28);border-radius:4px}
+
+/* Zona editable real sobre los renglones vacíos */
+.ruled-pad{
+  flex:1 0 3.48em;
+  width:100%;
+  min-height:3.48em;
+  margin-top:.32em;
+  padding:.18em .35em 0;
+  border:1px dashed rgba(72,125,215,.32);
+  border-radius:4px;
+  resize:none;
+  outline:none;
+  font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:.82em;
+  font-weight:500;
+  line-height:1.74em;
+  color:#1e3a8a;
+  background-color:rgba(255,255,255,.55);
+  background-image:repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(1.74em - 1px),
+    rgba(72,125,215,.24) calc(1.74em - 1px),
+    rgba(72,125,215,.24) 1.74em
+  );
+  background-origin:content-box;
+  cursor:text;
+  user-select:text;-webkit-user-select:text;
+  transition:background-color .16s ease, border-color .16s ease;
+}
+.ruled-pad:hover{
+  border-color:rgba(37,99,235,.48);
+  background-color:rgba(239,246,255,.65);
+}
+.ruled-pad:focus{
+  border:1px solid #2563eb;
+  background-color:rgba(254,249,195,.42);
+  box-shadow:0 0 0 2px rgba(37,99,235,.14);
+}
+.ruled-pad::placeholder{
+  color:#64748b;
+  font-style:italic;
+  font-size:.92em;
+}
 
 .ph{
   display:flex;align-items:baseline;gap:.6em;padding-bottom:.35em;margin-bottom:.55em;
@@ -137,9 +187,14 @@ body{
 .ph-tag.css{background:#264de4}
 .ph-tag.js{background:#b88600}
 .ph-tag.pro{background:#1e2029}
+/* Títulos en negrita imprenta */
 .ph h2{
-  font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;font-size:1.28em;
-  font-weight:700;line-height:1.15;color:#151722;
+  font-family:"Arial Black","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:1.22em;
+  font-weight:900;
+  letter-spacing:-0.015em;
+  line-height:1.15;
+  color:#11131d;
 }
 .lead{
   font-size:.82em;color:#272a36;margin-bottom:.42em;line-height:1.45;
@@ -182,6 +237,7 @@ pre.pro{border-left-color:#10b981}
 pre code{
   display:block;background:none;border:none;padding:0;border-radius:0;
   font-size:.69em;line-height:1.38;color:#eceaf6;white-space:pre;
+  user-select:text;-webkit-user-select:text;
 }
 .copy-btn{
   position:absolute;top:.3em;right:.4em;
@@ -206,7 +262,7 @@ pre .val{color:#8ce99a}
 
 .note,.warn,.info{
   font-size:.74em;line-height:1.4;border-radius:4px;
-  padding:.38em .62em;margin-top:auto;
+  padding:.38em .62em;margin-top:.25em;flex-shrink:0;
 }
 .note{background:#fffbe6;border:1px solid #f2d35b;border-left:4px solid #e0a800;color:#3c3519}
 .note strong{color:#6e5200}
@@ -217,7 +273,7 @@ pre .val{color:#8ce99a}
 
 .apunte-table{
   width:100%;border-collapse:collapse;font-size:.71em;margin:.16em 0 .38em;
-  background:rgba(255,255,255,.88);
+  background:rgba(255,255,255,.88);flex-shrink:0;
 }
 .apunte-table th{
   text-align:left;font-weight:900;text-transform:uppercase;letter-spacing:.06em;
@@ -230,7 +286,7 @@ pre .val{color:#8ce99a}
   margin-right:.3em;border:1px solid rgba(0,0,0,.25);
 }
 
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:.35em;margin:.16em 0 .35em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:.35em;margin:.16em 0 .35em;flex-shrink:0}
 .card{
   background:rgba(255,255,255,.9);border:1px solid rgba(30,32,41,.14);
   border-radius:5px;padding:.34em .48em;
@@ -238,7 +294,7 @@ pre .val{color:#8ce99a}
 .card h4{font-size:.72em;font-weight:800;margin-bottom:.08em;color:#151722}
 .card p{font-size:.68em;margin:0;color:#4a4e61;line-height:1.3}
 
-.boxmodel{margin:.16em 0 .38em;font-size:.58em;line-height:1.18}
+.boxmodel{margin:.16em 0 .38em;font-size:.58em;line-height:1.18;flex-shrink:0}
 .bm-margin{background:rgba(240,219,79,.35);border:1px dashed #bfa000;border-radius:4px;padding:.45em;text-align:center;color:#6e5e18;font-weight:800}
 .bm-border{background:rgba(228,77,38,.16);border:1px dashed #e44d26;border-radius:4px;padding:.45em;margin-top:.22em;color:#993215}
 .bm-padding{background:rgba(38,77,228,.13);border:1px dashed #264de4;border-radius:4px;padding:.45em;margin-top:.22em;color:#1d3294}
@@ -254,7 +310,7 @@ pre .val{color:#8ce99a}
   position:relative;
 }
 .masthead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #151722;padding-bottom:.42em}
-.masthead-logo{font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;font-size:1.95em;font-weight:700;color:#151722}
+.masthead-logo{font-family:"Arial Black","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:1.85em;font-weight:900;letter-spacing:-.02em;color:#151722}
 .masthead-logo span{color:#e44d26}
 .masthead-info{font-size:.62em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5f657a;text-align:right}
 .cover-badge{
@@ -264,12 +320,12 @@ pre .val{color:#8ce99a}
 }
 .cover-title{
   margin-top:auto;display:flex;flex-direction:column;
-  font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:.88;letter-spacing:-.03em;
+  font-family:"Arial Black","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:900;line-height:.9;letter-spacing:-.03em;
 }
-.cover-title span{display:block;font-size:4.7em}
+.cover-title span{display:block;font-size:4.4em}
 .ct-html{color:#e44d26}
 .ct-css{color:#264de4;margin-left:.45em}
-.ct-js{color:#c79600;font-size:3.8em !important;margin-left:.85em}
+.ct-js{color:#c79600;font-size:3.5em !important;margin-left:.85em}
 .cover-lead{margin-top:1em;font-size:.9em;line-height:1.5;color:#2c3040;max-width:26em}
 .cover-topics{
   display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:1em;
@@ -279,19 +335,19 @@ pre .val{color:#8ce99a}
 .cover-topics div span{font-size:.72em;color:#4f5468;line-height:1.32;display:block}
 .cover-hint{margin-top:.9em;font-size:.65em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#787f96}
 
-.toc{display:flex;flex-direction:column;gap:.42em}
+.toc{display:flex;flex-direction:column;gap:.34em}
 .toc-group h3{
-  font-size:.62em;font-weight:900;letter-spacing:.13em;text-transform:uppercase;
-  margin-bottom:.18em;padding-bottom:.12em;border-bottom:1px solid rgba(30,32,41,.14);
+  font-size:.6em;font-weight:900;letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:.14em;padding-bottom:.1em;border-bottom:1px solid rgba(30,32,41,.14);
 }
 .toc-group h3.html{color:#e44d26}
 .toc-group h3.css{color:#264de4}
 .toc-group h3.js{color:#b88600}
 .toc-group h3.pro{color:#059669}
-.toc-group ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:.6em}
+.toc-group ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:.55em}
 .toc-group li{
-  display:flex;align-items:baseline;gap:.45em;font-size:.7em;color:#222533;
-  padding:.1em .15em;border-bottom:1px dotted rgba(72,125,215,.3);cursor:pointer;
+  display:flex;align-items:baseline;gap:.4em;font-size:.66em;color:#222533;
+  padding:.08em .12em;border-bottom:1px dotted rgba(72,125,215,.3);cursor:pointer;
 }
 .toc-group li:hover{background:rgba(255,243,140,.5)}
 .toc-p{font-weight:900;font-size:.84em;color:#e44d26;min-width:1.4em}
@@ -301,13 +357,17 @@ pre .val{color:#8ce99a}
 
 .topbar{
   position:fixed;top:8px;right:10px;z-index:60;
-  display:flex;gap:5px;
+  display:flex;gap:5px;align-items:center;
 }
 .topbar button{
   background:rgba(21,23,34,.84);color:#fff;border:1px solid rgba(255,255,255,.18);
   border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;
 }
 .topbar button:hover{background:#e44d26}
+.progress-pill{
+  background:rgba(21,23,34,.84);color:#cbd5e1;border:1px solid rgba(255,255,255,.18);
+  border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+}
 
 .search-modal{
   position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;
@@ -315,11 +375,11 @@ pre .val{color:#8ce99a}
 }
 .search-modal.open{display:flex}
 .search-box{
-  width:min(92vw,480px);background:#fffefb;border-radius:8px;overflow:hidden;
+  width:min(92vw,520px);background:#fffefb;border-radius:8px;overflow:hidden;
   border:2px solid #151722;box-shadow:0 20px 50px rgba(0,0,0,.5);
 }
-.search-head{display:flex;padding:8px 12px;border-bottom:1px solid #e2e8f0;gap:6px;align-items:center}
-.search-head input{flex:1;border:none;outline:none;font-size:14px;background:transparent;color:#151722}
+.search-head{display:flex;padding:8px 12px;border-bottom:1px solid #e2e8f0;gap:5px;align-items:center;flex-wrap:wrap}
+.search-head input{flex:1;min-width:140px;border:none;outline:none;font-size:14px;background:transparent;color:#151722}
 .filter-fav-btn{
   background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:4px;
   padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;
@@ -354,8 +414,8 @@ pre .val{color:#8ce99a}
   .book.mobile-full .flip-sheet,
   .book.mobile-full .page-shadow{display:none}
   .book.mobile-full .half.right{width:100%;left:0;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-  .cover-title span{font-size:3.4em !important}
-  .ct-js{font-size:2.8em !important}
+  .cover-title span{font-size:3.2em !important}
+  .ct-js{font-size:2.6em !important}
   .page-inner{padding:.85em .95em .8em 2.35em}
   .running-head,.running-foot{padding-left:2.35em;padding-right:.95em}
   .cards,.cover-topics,.toc-group ul{grid-template-columns:1fr}
@@ -365,8 +425,10 @@ pre .val{color:#8ce99a}
 <body>
 
 <div class="topbar">
+  <span class="progress-pill" id="progressPill">Portada</span>
   <button id="btnGoIndex" title="Índice">☰ Índice</button>
   <button id="btnOpenSearch" title="Buscar (/)">🔍 Buscar</button>
+  <button id="btnToggleNight" title="Luz de lectura nocturna">☀️ Luz</button>
   <button id="btnToggleSound" title="Sonido de hoja">🔇 Papel</button>
 </div>
 
@@ -391,6 +453,7 @@ pre .val{color:#8ce99a}
     <div class="search-head">
       <input type="text" id="searchInput" placeholder="Buscar tema, etiqueta o propiedad...">
       <button type="button" class="filter-fav-btn" id="btnFilterFavs" title="Mostrar solo favoritas">★ Guardadas</button>
+      <button type="button" class="filter-fav-btn" id="btnFilterNotes" title="Hojas con apuntes propios">✎ Mis notas</button>
       <button type="button" class="close-btn" id="searchClose">Cerrar</button>
     </div>
     <div class="search-list" id="searchList"></div>
@@ -404,27 +467,27 @@ const P = [
 '<div class="cover">' +
 '  <div class="masthead">' +
 '    <div class="masthead-logo">CUADERNOLA<span>.DEV</span></div>' +
-'    <div class="masthead-info">Manual Completo de<br>Programación Web</div>' +
+'    <div class="masthead-info">Edición Ampliada · 48 Hojas<br>Manual de Programación Web</div>' +
 '  </div>' +
-'  <div class="cover-badge">De cero a tu primera web profesional</div>' +
+'  <div class="cover-badge">De cero a proyectos reales en producción</div>' +
 '  <div class="cover-title">' +
 '    <span class="ct-html">HTML</span>' +
 '    <span class="ct-css">CSS</span>' +
 '    <span class="ct-js">JavaScript</span>' +
 '  </div>' +
-'  <p class="cover-lead">Apuntes explicados paso a paso con ejemplos reales, tablas de referencia rápida y advertencias de errores comunes. Vas a entender cómo funciona la web por dentro y cómo publicar tus propios proyectos.</p>' +
+'  <p class="cover-lead">Apuntes técnicos paso a paso con ejemplos listos para copiar, tablas comparativas, integraciones reales (Formspree, Google Sheets, WhatsApp), seguridad frontend y despliegue.</p>' +
 '  <div class="cover-topics">' +
 '    <div><strong style="color:#e44d26">01 · HTML5</strong><span>Estructura, jerarquía, enlaces, tablas, formularios, semántica, SEO y accesibilidad.</span></div>' +
 '    <div><strong style="color:#264de4">02 · CSS3</strong><span>Cascada, Box Model, colores, tipografía, Flexbox, Grid, responsive y animaciones.</span></div>' +
-'    <div><strong style="color:#b88600">03 · JS + Deploy</strong><span>Lógica, arrays, objetos, DOM, eventos, fetch/APIs, localStorage, Git y Vercel.</span></div>' +
+'    <div><strong style="color:#b88600">03 · JS + Pro</strong><span>DOM, eventos, FormData, APIs, seguridad XSS, RegEx, DevTools, Git y Vercel.</span></div>' +
 '  </div>' +
-'  <div class="cover-hint">Arrastrá o tocá los bordes · Flechas ← → · Tecla / para buscar</div>' +
+'  <div class="cover-hint">Arrastrá bordes · Flechas ← → · Tecla / para buscar · Tocá los renglones para escribir</div>' +
 '</div>'},
 
 /* 1 · ÍNDICE */
 { section:"Índice", html:
 '<div class="page-inner">' +
-'  <header class="ph"><span class="ph-tag pro">Índice</span><h2>Mapa del curso (tocá un tema)</h2></header>' +
+'  <header class="ph"><span class="ph-tag pro">Índice</span><h2>Mapa completo (48 hojas · tocá un tema)</h2></header>' +
 '  <div class="toc">' +
 '    <div class="toc-group html"><h3 class="html">Bloque 1 · HTML — el esqueleto</h3><ul>' +
 '      <li onclick="goToPage(2)"><span class="toc-p">01</span> Estructura base HTML5</li>' +
@@ -452,7 +515,7 @@ const P = [
 '      <li onclick="goToPage(22)"><span class="toc-p">21</span> Transiciones y animaciones</li>' +
 '      <li onclick="goToPage(23)"><span class="toc-p">22</span> Variables CSS</li>' +
 '    </ul></div>' +
-'    <div class="toc-group js"><h3 class="js">Bloque 3 · JavaScript — el comportamiento</h3><ul>' +
+'    <div class="toc-group js"><h3 class="js">Bloque 3 · JavaScript — la lógica</h3><ul>' +
 '      <li onclick="goToPage(24)"><span class="toc-p">23</span> Variables, tipos y operadores</li>' +
 '      <li onclick="goToPage(25)"><span class="toc-p">24</span> Condicionales y bucles</li>' +
 '      <li onclick="goToPage(26)"><span class="toc-p">25</span> Funciones</li>' +
@@ -460,19 +523,27 @@ const P = [
 '      <li onclick="goToPage(28)"><span class="toc-p">27</span> Objetos y JSON</li>' +
 '      <li onclick="goToPage(29)"><span class="toc-p">28</span> Destructuring, Spread y Templates</li>' +
 '      <li onclick="goToPage(30)"><span class="toc-p">29</span> DOM: leer y modificar</li>' +
-'      <li onclick="goToPage(31)"><span class="toc-p">30</span> Eventos</li>' +
+'      <li onclick="goToPage(31)"><span class="toc-p">30</span> Eventos y delegación</li>' +
 '      <li onclick="goToPage(32)"><span class="toc-p">31</span> setTimeout y setInterval</li>' +
 '      <li onclick="goToPage(33)"><span class="toc-p">32</span> Async / await y fetch</li>' +
 '      <li onclick="goToPage(34)"><span class="toc-p">33</span> Clases y POO</li>' +
 '      <li onclick="goToPage(35)"><span class="toc-p">34</span> localStorage</li>' +
-'      <li onclick="goToPage(36)"><span class="toc-p">35</span> Módulos</li>' +
+'      <li onclick="goToPage(36)"><span class="toc-p">35</span> Módulos ES</li>' +
 '    </ul></div>' +
-'    <div class="toc-group pro"><h3 class="pro">Bloque 4 · Proyecto y Deploy</h3><ul>' +
-'      <li onclick="goToPage(37)"><span class="toc-p">36</span> Web completa: HTML + CSS</li>' +
-'      <li onclick="goToPage(38)"><span class="toc-p">37</span> Web completa: JS y carpetas</li>' +
+'    <div class="toc-group pro"><h3 class="pro">Bloque 4 · Producción, Integraciones y Pro</h3><ul>' +
+'      <li onclick="goToPage(37)"><span class="toc-p">36</span> Proyecto: HTML + CSS</li>' +
+'      <li onclick="goToPage(38)"><span class="toc-p">37</span> Proyecto: JS y carpetas</li>' +
 '      <li onclick="goToPage(39)"><span class="toc-p">38</span> Git y GitHub básico</li>' +
 '      <li onclick="goToPage(40)"><span class="toc-p">39</span> Publicar gratis en Vercel</li>' +
-'      <li onclick="goToPage(41)"><span class="toc-p">40</span> Buenas prácticas y checklist</li>' +
+'      <li onclick="goToPage(41)"><span class="toc-p">40</span> Auditoría y checklist</li>' +
+'      <li onclick="goToPage(42)"><span class="toc-p">41</span> FormData y validación JS</li>' +
+'      <li onclick="goToPage(43)"><span class="toc-p">42</span> Formspree y Google Sheets</li>' +
+'      <li onclick="goToPage(44)"><span class="toc-p">43</span> Seguridad Frontend y XSS</li>' +
+'      <li onclick="goToPage(45)"><span class="toc-p">44</span> Rendimiento y Web Vitals</li>' +
+'      <li onclick="goToPage(46)"><span class="toc-p">45</span> Patrones UI: Modal y Tabs</li>' +
+'      <li onclick="goToPage(47)"><span class="toc-p">46</span> DevTools y Debugging</li>' +
+'      <li onclick="goToPage(48)"><span class="toc-p">47</span> RegEx prácticas</li>' +
+'      <li onclick="goToPage(49)"><span class="toc-p">48</span> Atajos VS Code y Emmet</li>' +
 '    </ul></div>' +
 '  </div>' +
 '</div>'},
@@ -1305,13 +1376,170 @@ const P = [
 '  <div class="info"><strong>Atajo de oro:</strong> presioná <code>F12</code> (o clic derecho → <em>Inspeccionar</em>) en cualquier página de internet para ver su HTML, probar cambios CSS en vivo y aprender cómo están construidas.</div>' +
 '</div>'},
 
-/* 42 · CIERRE */
+/* 42 · PROYECTO 41 */
+{ section:"Bloque 4 · Integraciones", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">41</span><h2>FormData y captura masiva de campos</h2></header>' +
+'  <p class="lead">En vez de leer 15 inputs uno por uno con <code>querySelector</code>, la API nativa <code>FormData</code> extrae todos los campos con <code>name</code> de un formulario en 2 líneas.</p>' +
+'  <pre class="js"><code><span class="k">const</span> form = document.<span class="sel">querySelector</span>(<span class="s">"#form-registro"</span>);\n\n' +
+'form.<span class="sel">addEventListener</span>(<span class="s">"submit"</span>, (e) =&gt; {\n' +
+'  e.<span class="sel">preventDefault</span>(); <span class="c">// Evita que la página se recargue</span>\n' +
+'  <span class="k">const</span> fd = <span class="k">new</span> <span class="sel">FormData</span>(form);\n' +
+'  <span class="k">const</span> datos = Object.<span class="sel">fromEntries</span>(fd.entries());\n' +
+'  console.<span class="sel">log</span>(datos); <span class="c">// { nombre: "Ana", tel: "099...", motivo: "web" }</span>\n' +
+'  form.<span class="sel">reset</span>(); <span class="c">// Limpia todos los campos al terminar</span>\n' +
+'});</code></pre>' +
+'  <div class="note"><strong>Armar mensaje de WhatsApp dinámico:</strong> con esos <code>datos</code> podés generar el enlace al instante: <code>const msg = encodeURIComponent(`Hola, soy ${datos.nombre}`); window.open(`https://wa.me/59899000000?text=${msg}`);</code>.</div>' +
+'</div>'},
+
+/* 43 · PROYECTO 42 */
+{ section:"Bloque 4 · Integraciones", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">42</span><h2>Conectar webs estáticas: Formspree y Sheets</h2></header>' +
+'  <p class="lead">Aunque tu web en Vercel sea 100% estática (sin servidor backend propio), podés recibir consultas por email o guardar filas en Google Sheets.</p>' +
+'  <pre class="js"><code><span class="c">// 1. Envío a Formspree (recibís los datos en tu Gmail)</span>\n' +
+'<span class="k">await</span> <span class="sel">fetch</span>(<span class="s">"https://formspree.io/f/TU_CODIGO"</span>, {\n' +
+'  <span class="a">method</span>: <span class="s">"POST"</span>,\n' +
+'  <span class="a">headers</span>: { <span class="s">"Accept"</span>: <span class="s">"application/json"</span> },\n' +
+'  <span class="a">body</span>: <span class="k">new</span> <span class="sel">FormData</span>(form)\n' +
+'});\n\n' +
+'<span class="c">// 2. Google Apps Script (Web App conectada a una planilla)</span>\n' +
+'<span class="k">await</span> <span class="sel">fetch</span>(URL_APPS_SCRIPT, { <span class="a">method</span>: <span class="s">"POST"</span>, <span class="a">body</span>: JSON.<span class="sel">stringify</span>(datos) });</code></pre>' +
+'  <div class="info"><strong>En Google Apps Script:</strong> creás una función <code>doPost(e)</code> que lee <code>JSON.parse(e.postData.contents)</code> y ejecuta <code>sheet.appendRow([...])</code>. Publicás como <em>Aplicación web → Acceso: Cualquier persona</em>.</div>' +
+'</div>'},
+
+/* 44 · PROYECTO 43 */
+{ section:"Bloque 4 · Seguridad", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">43</span><h2>Seguridad Frontend y protección de UI</h2></header>' +
+'  <p class="lead">Cuidar la integridad de tus formularios, enlaces externos y presentación visual evita ataques comunes y copias rápidas de texto.</p>' +
+'  <ul class="ticks pro">' +
+'    <li><b>Sanitizar entradas:</b> nunca inyectes datos de usuario directos en <code>innerHTML</code>; usá <code>textContent</code> o escapá <code>&lt;</code> y <code>&gt;</code>.</li>' +
+'    <li><b>Campo Honeypot anti-spam:</b> agregá un <code>&lt;input name="_gotcha" style="display:none"&gt;</code>; si un bot lo rellena, descartás el envío.</li>' +
+'    <li><b>Enlaces seguros:</b> todo enlace con <code>target="_blank"</code> debe llevar <code>rel="noopener noreferrer"</code>.</li>' +
+'  </ul>' +
+'  <pre class="js"><code><span class="c">// Bloquear menú contextual y atajos de copiado en catálogos</span>\n' +
+'document.<span class="sel">addEventListener</span>(<span class="s">"contextmenu"</span>, e =&gt; e.<span class="sel">preventDefault</span>());\n' +
+'document.<span class="sel">addEventListener</span>(<span class="s">"keydown"</span>, e =&gt; {\n' +
+'  <span class="k">if</span> (e.key === <span class="s">"F12"</span> || (e.ctrlKey &amp;&amp; [<span class="s">"u"</span>,<span class="s">"s"</span>,<span class="s">"c"</span>].<span class="sel">includes</span>(e.key.toLowerCase()))) {\n' +
+'    e.<span class="sel">preventDefault</span>();\n' +
+'  }\n' +
+'});</code></pre>' +
+'  <div class="warn"><strong>Recordatorio clave:</strong> en la web todo código frontend viaja al navegador del cliente; estas medidas disuaden copias casuales, pero nunca pongas contraseñas ni claves privadas en el JS.</div>' +
+'</div>'},
+
+/* 45 · PROYECTO 44 */
+{ section:"Bloque 4 · Rendimiento", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">44</span><h2>Rendimiento y Core Web Vitals</h2></header>' +
+'  <p class="lead">Google mide la velocidad real de tu sitio mediante tres métricas clave (<em>Core Web Vitals</em>) que influyen en el posicionamiento y retención de visitas.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Métrica</th><th>Qué mide</th><th>Meta ideal</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><b>LCP</b></td><td>Tiempo en cargarse el elemento principal visible (foto hero o H1).</td><td>Menor a <code>2.5 s</code></td></tr>' +
+'      <tr><td><b>CLS</b></td><td>Estabilidad visual (que los botones no salten de lugar al cargar).</td><td>Menor a <code>0.1</code></td></tr>' +
+'      <tr><td><b>INP</b></td><td>Rapidez de respuesta al hacer clic o tocar un botón.</td><td>Menor a <code>200 ms</code></td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <ul class="ticks pro">' +
+'    <li>Convertí fotos pesadas a <b>WebP</b> o <b>AVIF</b> (reducen el peso hasta un 70% sin perder calidad).</li>' +
+'    <li>Usá <code>fetchpriority="high"</code> en la imagen principal de portada y <code>loading="lazy"</code> en el resto.</li>' +
+'    <li>Limitá el uso de tipografías externas a 2 pesos (ej: 400 y 700) con <code>display=swap</code>.</li>' +
+'  </ul>' +
+'  <div class="info"><strong>Herramienta gratuita:</strong> auditá cualquier URL publicada en <b>pagespeed.web.dev</b> para obtener diagnóstico detallado en móvil y escritorio.</div>' +
+'</div>'},
+
+/* 46 · PROYECTO 45 */
+{ section:"Bloque 4 · Patrones UI", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">45</span><h2>Patrones UI: Modal nativo y Acordeón</h2></header>' +
+'  <p class="lead">HTML5 moderno incluye etiquetas nativas que resuelven ventanas emergentes y preguntas frecuentes sin librerías externas ni código complejo.</p>' +
+'  <pre><code><span class="c">&lt;!-- 1. Acordeón FAQ 100% nativo sin JavaScript --&gt;</span>\n' +
+'<span class="t">&lt;details&gt;</span>\n' +
+'  <span class="t">&lt;summary&gt;</span>¿Hacen envíos a todo el país?<span class="t">&lt;/summary&gt;</span>\n' +
+'  <span class="t">&lt;p&gt;</span>Sí, despachamos en el día por agencia.<span class="t">&lt;/p&gt;</span>\n' +
+'<span class="t">&lt;/details&gt;</span>\n\n' +
+'<span class="c">&lt;!-- 2. Ventana Modal nativa con fondo oscurecido automático --&gt;</span>\n' +
+'<span class="t">&lt;dialog</span> <span class="a">id</span>=<span class="s">"miModal"</span><span class="t">&gt;</span>\n' +
+'  <span class="t">&lt;p&gt;</span>Detalle del producto<span class="t">&lt;/p&gt;</span>\n' +
+'  <span class="t">&lt;button</span> <span class="a">onclick</span>=<span class="s">"miModal.close()"</span><span class="t">&gt;</span>Cerrar<span class="t">&lt;/button&gt;</span>\n' +
+'<span class="t">&lt;/dialog&gt;</span></code></pre>' +
+'  <div class="note"><strong>Métodos de &lt;dialog&gt;:</strong> llamá a <code>miModal.showModal()</code> para abrirlo centrado encima de todo (cierra automático con tecla <code>Esc</code>) y estilizá el fondo con el pseudo-elemento CSS <code>dialog::backdrop</code>.</div>' +
+'</div>'},
+
+/* 47 · PROYECTO 46 */
+{ section:"Bloque 4 · Debugging", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">46</span><h2>DevTools y depuración profesional (F12)</h2></header>' +
+'  <p class="lead">Saber usar las herramientas de desarrollo del navegador te ahorra horas buscando por qué un estilo no aplica o por qué una API falla.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Pestaña DevTools</th><th>Para qué usarla</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><b>Elements</b></td><td>Inspeccionar el Box Model real, probar cambios CSS y activar estados <code>:hover</code>.</td></tr>' +
+'      <tr><td><b>Console</b></td><td>Ver errores en rojo, probar código JS en vivo y tabular arrays con <code>console.table()</code>.</td></tr>' +
+'      <tr><td><b>Network</b></td><td>Ver peticiones <code>fetch</code>, códigos de estado (200, 404, 500) y archivos rotos.</td></tr>' +
+'      <tr><td><b>Application</b></td><td>Inspeccionar, editar o borrar datos guardados en <code>localStorage</code>.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="js"><code><span class="c">// Trucos rápidos de consola para depurar mejor</span>\n' +
+'console.<span class="sel">table</span>(productos); <span class="c">// Muestra arrays de objetos como tabla ordenada</span>\n' +
+'console.<span class="sel">time</span>(<span class="s">"filtro"</span>);\n' +
+'filtrarCatalogo();\n' +
+'console.<span class="sel">timeEnd</span>(<span class="s">"filtro"</span>); <span class="c">// Mide exactamente cuántos ms tardó</span></code></pre>' +
+'  <div class="info"><strong>Vista celular:</strong> presioná <code>Ctrl + Shift + M</code> dentro de DevTools para simular distintos modelos de teléfonos y probar gestos táctiles.</div>' +
+'</div>'},
+
+/* 48 · PROYECTO 47 */
+{ section:"Bloque 4 · RegEx", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">47</span><h2>Expresiones Regulares (RegEx) prácticas</h2></header>' +
+'  <p class="lead">Las expresiones regulares son patrones entre barras <code>/patrón/</code> que permiten validar formatos o limpiar cadenas de texto con precisión.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Símbolo</th><th>Significado</th><th>Ejemplo práctico</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>^</code> y <code>$</code></td><td>Inicio y fin del texto</td><td>Obliga a que todo el string coincida.</td></tr>' +
+'      <tr><td><code>\\d</code> / <code>\\s</code></td><td>Dígito (0–9) / Espacio</td><td><code>/\\D/g</code> detecta todo lo que NO sea número.</td></tr>' +
+'      <tr><td><code>{n,m}</code></td><td>Cantidad de repeticiones</td><td><code>\\d{7,8}</code> exige entre 7 y 8 dígitos.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <pre class="js"><code><span class="c">// 1. Dejar solo números (útil para limpiar teléfonos o cédulas)</span>\n' +
+'<span class="k">const</span> soloNumeros = <span class="s">"099-123.456"</span>.<span class="sel">replace</span>(<span class="s">/\\D/g</span>, <span class="s">""</span>); <span class="c">// "099123456"</span>\n\n' +
+'<span class="c">// 2. Validar celular uruguayo (09X XXX XXX)</span>\n' +
+'<span class="k">const</span> esCelularUY = <span class="s">/^09[1-9]\\d{6}$/</span>.<span class="sel">test</span>(soloNumeros); <span class="c">// true</span>\n\n' +
+'<span class="c">// 3. Validar formato básico de email</span>\n' +
+'<span class="k">const</span> esEmail = <span class="s">/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/</span>.<span class="sel">test</span>(<span class="s">"hola@web.uy"</span>);</code></pre>' +
+'  <div class="note"><strong>Flag g (global):</strong> en <code>.replace()</code>, sin la letra <code>g</code> al final (<code>/\\D/g</code>) JavaScript solo reemplaza la primera coincidencia y deja el resto intacto.</div>' +
+'</div>'},
+
+/* 49 · PROYECTO 48 */
+{ section:"Bloque 4 · Productividad", html:
+'<div class="page-inner">' +
+'  <header class="ph"><span class="ph-tag pro">48</span><h2>Atajos de VS Code y sintaxis Emmet</h2></header>' +
+'  <p class="lead">Dominar tu editor multiplica tu velocidad al maquetar. VS Code incluye <b>Emmet</b> integrado para expandir abreviaturas en bloques HTML completos.</p>' +
+'  <table class="apunte-table">' +
+'    <thead><tr><th>Abreviatura / Atajo</th><th>Resultado al presionar Tab / Enter</th></tr></thead>' +
+'    <tbody>' +
+'      <tr><td><code>!</code> + Tab</td><td>Genera toda la estructura base HTML5 al instante.</td></tr>' +
+'      <tr><td><code>ul.menu&gt;li*4&gt;a</code></td><td>Crea una lista con clase <code>menu</code> y 4 ítems con enlace.</td></tr>' +
+'      <tr><td><code>.card*3&gt;h3+p</code></td><td>Crea 3 tarjetas con título y párrafo dentro.</td></tr>' +
+'      <tr><td><code>Alt + ↑ / ↓</code></td><td>Mueve la línea actual hacia arriba o abajo sin cortar/pegar.</td></tr>' +
+'      <tr><td><code>Ctrl + D</code></td><td>Selecciona la siguiente coincidencia para editar varias a la vez.</td></tr>' +
+'    </tbody>' +
+'  </table>' +
+'  <div class="cards">' +
+'    <div class="card"><h4>Auto-guardado</h4><p>Activá <em>File → Auto Save</em> para no olvidar guardar antes de refrescar el navegador.</p></div>' +
+'    <div class="card"><h4>Extensión Live Server</h4><p>Recarga la pestaña automáticamente cada vez que modificás HTML, CSS o JS.</p></div>' +
+'  </div>' +
+'  <div class="info"><strong>Formatear código:</strong> presioná <code>Shift + Alt + F</code> en cualquier archivo para alinear automáticamente todas las sangrías y llaves.</div>' +
+'</div>'},
+
+/* 50 · CIERRE */
 { section:"Cierre", isCover:true, html:
 '<div class="page-inner" style="justify-content:center;align-items:center;text-align:center;background:#fffefb">' +
 '  <div style="font-size:.7em;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#e44d26;margin-bottom:.9em">' +
 '    CUADERNOLA · MIS APUNTES' +
 '  </div>' +
-'  <div style="font-family:Georgia,serif;font-size:2.4em;font-weight:700;line-height:1.12;color:#151722;margin-bottom:.5em">' +
+'  <div style="font-family:\'Arial Black\',sans-serif;font-size:2.3em;font-weight:900;line-height:1.12;color:#151722;margin-bottom:.5em">' +
 '    Anotar, probar<br>y construir' +
 '  </div>' +
 '  <p style="max-width:22em;font-size:.92em;color:#4a4e61;line-height:1.62">' +
@@ -1331,6 +1559,7 @@ const shadowRight  = document.getElementById('shadowRight');
 const sheet        = document.getElementById('sheet');
 const faceFront    = document.getElementById('faceFront');
 const faceBack     = document.getElementById('faceBack');
+const progressPill = document.getElementById('progressPill');
 const N            = P.length;
 const MAX_SPREAD   = Math.floor(N / 2);
 const DURATION     = 820;
@@ -1339,13 +1568,17 @@ let current      = 0;
 let animating    = false;
 let isMobileFull = false;
 let soundEnabled = false;
+let nightMode    = false;
 let audioCtx     = null;
 let onlyFavs     = false;
+let onlyNotes    = false;
 
 let favorites = [];
+let userNotes = {};
 try {
   favorites = JSON.parse(localStorage.getItem('cuadernola_favs') || '[]');
-} catch (_) { favorites = []; }
+  userNotes = JSON.parse(localStorage.getItem('cuadernola_notes') || '{}');
+} catch (_) { favorites = []; userNotes = {}; }
 
 function playPaperSound() {
   if (!soundEnabled) return;
@@ -1381,6 +1614,27 @@ function toggleFav(idx, ev) {
   if (searchModal.classList.contains('open')) renderSearch(searchInput.value);
 }
 
+function focusRuledPad(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const pad = document.getElementById('pad-' + idx);
+  if (pad) pad.focus();
+}
+
+function saveRuledNote(idx, el) {
+  const txt = el.value;
+  if (txt.trim()) userNotes[idx] = txt;
+  else delete userNotes[idx];
+  try { localStorage.setItem('cuadernola_notes', JSON.stringify(userNotes)); } catch (_) {}
+  const hasNote = !!txt.trim();
+  document.querySelectorAll('.note-toggle-btn[data-idx="' + idx + '"]').forEach(function(b) {
+    b.classList.toggle('has-note', hasNote);
+  });
+}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function attachCopy(root) {
   root.querySelectorAll('pre').forEach(function(pre) {
     if (pre.querySelector('.copy-btn')) return;
@@ -1399,6 +1653,16 @@ function attachCopy(root) {
   });
 }
 
+function syncNoteValues(root) {
+  root.querySelectorAll('.ruled-pad[data-note-idx]').forEach(function(ta) {
+    const idx = Number(ta.getAttribute('data-note-idx'));
+    const saved = userNotes[idx] || '';
+    if (document.activeElement !== ta && ta.value !== saved) {
+      ta.value = saved;
+    }
+  });
+}
+
 function renderPage(idx, side) {
   const item = P[idx];
   if (!item) return '';
@@ -1407,22 +1671,56 @@ function renderPage(idx, side) {
   const showFooter = !item.isCover && !isIntro;
   const contentNum = String(Math.max(1, idx - 1)).padStart(2, '0');
   const isFav = favorites.indexOf(idx) !== -1;
+  const noteText = userNotes[idx] || '';
+  const hasNote = noteText.trim().length > 0;
+
+  let bodyHtml = item.html;
+  if (showFooter) {
+    const ruledBlock =
+      '<textarea class="ruled-pad" id="pad-' + idx + '" data-note-idx="' + idx + '" ' +
+      'placeholder="✎ Escribí tus apuntes acá sobre los renglones..." spellcheck="true" ' +
+      'onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()" ' +
+      'oninput="saveRuledNote(' + idx + ', this)" onchange="saveRuledNote(' + idx + ', this)">' +
+      escapeAttr(noteText) +
+      '</textarea>';
+    bodyHtml = bodyHtml.replace(/<\/div>\s*$/, ruledBlock + '</div>');
+  }
+
   return '<div class="page-wrap page-' + side + coverCls + '">' +
     '<div class="running-head">' +
       '<span>CUADERNOLA · MIS APUNTES</span>' +
       '<span>' + item.section + '</span>' +
     '</div>' +
-    item.html +
+    bodyHtml +
     (showFooter
       ? '<div class="running-foot">' +
           '<span>HTML · CSS · JAVASCRIPT</span>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px">' +
-            'HOJA ' + contentNum +
+          '<span style="display:inline-flex;align-items:center;gap:5px">' +
+            'HOJA ' + contentNum + ' / 48' +
+            '<button type="button" class="note-toggle-btn' + (hasNote ? ' has-note' : '') + '" data-idx="' + idx + '" onclick="focusRuledPad(' + idx + ', event)" title="Escribir en los renglones">✎</button>' +
             '<button type="button" class="fav-btn' + (isFav ? ' active' : '') + '" onclick="toggleFav(' + idx + ', event)" title="Guardar en favoritas">' + (isFav ? '★' : '☆') + '</button>' +
           '</span>' +
         '</div>'
       : '') +
   '</div>';
+}
+
+function updateProgress() {
+  if (!progressPill) return;
+  if (current === 0) {
+    progressPill.textContent = 'Portada';
+    return;
+  }
+  const activeIdx = isMobileFull ? current : Math.min(N - 1, current * 2);
+  if (activeIdx === 1) {
+    progressPill.textContent = 'Índice';
+  } else if (activeIdx >= N - 1) {
+    progressPill.textContent = '100% · Fin';
+  } else {
+    const hoja = Math.min(48, Math.max(1, activeIdx - 1));
+    const pct = Math.round((hoja / 48) * 100);
+    progressPill.textContent = 'Hoja ' + String(hoja).padStart(2, '0') + '/48 (' + pct + '%)';
+  }
 }
 
 function setShadowByProgress(progress, dir) {
@@ -1449,7 +1747,9 @@ function renderStatic() {
     pageLeft.innerHTML  = current === 0 ? '' : renderPage(2 * current - 1, 'left');
     pageRight.innerHTML = renderPage(2 * current, 'right');
   }
+  syncNoteValues(book);
   attachCopy(book);
+  updateProgress();
 }
 
 function goToPage(pageIdx) {
@@ -1475,6 +1775,7 @@ function goNext() {
   faceBack.innerHTML  = renderPage(2 * s + 1, 'left');
   pageLeft.innerHTML  = renderPage(2 * s + 1, 'left');
   pageRight.innerHTML = renderPage(2 * s + 2, 'right');
+  syncNoteValues(book);
   attachCopy(book);
   sheet.style.transition = 'none';
   sheet.style.transform  = 'rotateY(0deg)';
@@ -1484,6 +1785,7 @@ function goNext() {
   sheet.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.36,.04,.2,1)';
   sheet.style.transform  = 'rotateY(-180deg)';
   current++;
+  updateProgress();
   setTimeout(function () {
     sheet.style.transition = 'none';
     sheet.style.transform  = 'rotateY(0deg)';
@@ -1506,6 +1808,7 @@ function goPrev() {
   faceFront.innerHTML = renderPage(2 * s - 2, 'right');
   faceBack.innerHTML  = renderPage(2 * s - 1, 'left');
   pageLeft.innerHTML  = current - 1 === 0 ? '' : renderPage(2 * current - 3, 'left');
+  syncNoteValues(book);
   attachCopy(book);
   sheet.style.transition = 'none';
   sheet.style.transform  = 'rotateY(-180deg)';
@@ -1515,18 +1818,19 @@ function goPrev() {
   sheet.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.36,.04,.2,1)';
   sheet.style.transform  = 'rotateY(0deg)';
   current--;
+  updateProgress();
   setTimeout(function () {
     sheet.style.transition = 'none';
     sheet.style.transform  = 'rotateY(0deg)';
     sheet.style.visibility = 'hidden';
     pageRight.innerHTML = renderPage(2 * current, 'right');
     clearShadows();
+    syncNoteValues(book);
     attachCopy(book);
     animating = false;
   }, DURATION + 20);
 }
 
-/* Arrastre interactivo de hoja con mouse o dedo (en escritorio) */
 let dragState = null;
 function startDrag(dir, clientX) {
   if (animating || isMobileFull) return;
@@ -1551,6 +1855,7 @@ function startDrag(dir, clientX) {
     sheet.style.transform  = 'rotateY(-180deg)';
     sheet.style.visibility = 'visible';
   }
+  syncNoteValues(book);
   attachCopy(book);
 }
 
@@ -1618,16 +1923,22 @@ window.addEventListener('mousemove', function(e) { if (dragState) moveDrag(e.cli
 window.addEventListener('mouseup', function() { if (dragState) endDrag(); });
 
 document.getElementById('btnGoIndex').addEventListener('click', function() { goToPage(1); });
+document.getElementById('btnToggleNight').addEventListener('click', function() {
+  nightMode = !nightMode;
+  document.body.classList.toggle('night-reading', nightMode);
+  this.textContent = nightMode ? '🌙 Luz' : '☀️ Luz';
+});
 document.getElementById('btnToggleSound').addEventListener('click', function() {
   soundEnabled = !soundEnabled;
   this.textContent = soundEnabled ? '🔊 Papel' : '🔇 Papel';
   if (soundEnabled) playPaperSound();
 });
 
-const searchModal = document.getElementById('searchModal');
-const searchInput = document.getElementById('searchInput');
-const searchList  = document.getElementById('searchList');
-const btnFilterFavs = document.getElementById('btnFilterFavs');
+const searchModal    = document.getElementById('searchModal');
+const searchInput    = document.getElementById('searchInput');
+const searchList     = document.getElementById('searchList');
+const btnFilterFavs  = document.getElementById('btnFilterFavs');
+const btnFilterNotes = document.getElementById('btnFilterNotes');
 
 function renderSearch(q) {
   const term = q.trim().toLowerCase();
@@ -1636,19 +1947,32 @@ function renderSearch(q) {
     d.innerHTML = p.html;
     const h2El = d.querySelector('h2');
     const h2 = h2El ? h2El.textContent : p.section;
-    return { idx: idx, h2: h2, section: p.section, txt: d.textContent.toLowerCase(), isFav: favorites.indexOf(idx) !== -1 };
+    const myNote = (userNotes[idx] || '').toLowerCase();
+    return {
+      idx: idx,
+      h2: h2,
+      section: p.section,
+      txt: (d.textContent + ' ' + myNote).toLowerCase(),
+      isFav: favorites.indexOf(idx) !== -1,
+      hasNote: myNote.trim().length > 0
+    };
   }).filter(function(r) {
     if (r.idx < 2 || r.idx > N - 2) return false;
     if (onlyFavs && !r.isFav) return false;
+    if (onlyNotes && !r.hasNote) return false;
     return !term || r.txt.indexOf(term) !== -1;
   });
   if (!rows.length) {
-    searchList.innerHTML = '<div style="padding:12px;text-align:center;color:#64748b">' + (onlyFavs ? 'No tenés hojas guardadas aún' : 'Sin resultados') + '</div>';
+    searchList.innerHTML = '<div style="padding:12px;text-align:center;color:#64748b">Sin hojas que coincidan con el filtro</div>';
     return;
   }
   searchList.innerHTML = rows.map(function(r) {
     return '<div class="search-row" onclick="goToPage(' + r.idx + ');searchModal.classList.remove(\'open\')">' +
-      '<span>' + (r.isFav ? '<span style="color:#eab308">★</span> ' : '') + '<strong>' + String(r.idx - 1).padStart(2, '0') + '.</strong> ' + r.h2 + '</span>' +
+      '<span>' +
+        (r.isFav ? '<span style="color:#eab308">★</span> ' : '') +
+        (r.hasNote ? '<span style="color:#2563eb">✎</span> ' : '') +
+        '<strong>' + String(r.idx - 1).padStart(2, '0') + '.</strong> ' + r.h2 +
+      '</span>' +
       '<small style="color:#64748b">' + r.section + '</small>' +
     '</div>';
   }).join('');
@@ -1657,7 +1981,13 @@ function renderSearch(q) {
 btnFilterFavs.addEventListener('click', function() {
   onlyFavs = !onlyFavs;
   this.classList.toggle('active', onlyFavs);
-  renderSearch(searchInput.value);});
+  renderSearch(searchInput.value);
+});
+btnFilterNotes.addEventListener('click', function() {
+  onlyNotes = !onlyNotes;
+  this.classList.toggle('active', onlyNotes);
+  renderSearch(searchInput.value);
+});
 
 document.getElementById('btnOpenSearch').addEventListener('click', function() {
   searchModal.classList.add('open');
@@ -1676,6 +2006,15 @@ searchInput.addEventListener('input', function(e) {
 });
 
 document.addEventListener('keydown', function (e) {
+  const active = document.activeElement;
+  const inField = active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.isContentEditable);
+  if (inField) {
+    if (e.key === 'Escape') {
+      if (searchModal.classList.contains('open')) searchModal.classList.remove('open');
+      else active.blur();
+    }
+    return;
+  }
   if (searchModal.classList.contains('open')) {
     if (e.key === 'Escape') searchModal.classList.remove('open');
     return;
@@ -1688,7 +2027,10 @@ document.addEventListener('keydown', function (e) {
 });
 
 let touchX = null;
-book.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+book.addEventListener('touchstart', function (e) {
+  if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable)) return;
+  touchX = e.changedTouches[0].clientX;
+}, { passive: true });
 book.addEventListener('touchend', function (e) {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
@@ -1705,7 +2047,8 @@ function resize() {
   book.classList.toggle('mobile-full', isMobileFull);
 
   if (prevMobile !== isMobileFull) {
-    current = isMobileFull ? Math.min(N - 1, current * 2) : Math.floor(current / 2);}
+    current = isMobileFull ? Math.min(N - 1, current * 2) : Math.floor(current / 2);
+  }
 
   if (isMobileFull) {
     book.style.width    = availW + 'px';
@@ -1717,7 +2060,12 @@ function resize() {
     if (h > availH) { h = availH; w = h * RATIO; }
     book.style.width    = w + 'px';
     book.style.height   = h + 'px';
-    book.style.fontSize = (w / 76) + 'px';  }
-  renderStatic();}
+    book.style.fontSize = (w / 76) + 'px';
+  }
+  renderStatic();
+}
 window.addEventListener('resize', resize);
-resize();</script></body></html>
+resize();
+</script>
+</body>
+</html>
