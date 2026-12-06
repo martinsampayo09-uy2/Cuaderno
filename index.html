@@ -120,6 +120,7 @@ body.night-reading .face{
 .fav-btn,.note-toggle-btn{
   background:none;border:none;cursor:pointer;font-size:1.12em;line-height:1;
   color:#94a3b8;transition:transform .15s ease, color .15s ease;padding:0 3px;
+  position:relative;z-index:42;
 }
 .fav-btn:hover,.note-toggle-btn:hover{transform:scale(1.18)}
 .fav-btn.active{color:#eab308}
@@ -132,48 +133,51 @@ body.night-reading .face{
 .page-inner::-webkit-scrollbar{width:4px}
 .page-inner::-webkit-scrollbar-thumb{background:rgba(72,125,215,.28);border-radius:4px}
 
-/* Zona editable real sobre los renglones vacíos */
+/* Por encima de .nav-zone (z-index: 30) para recibir clic y toque directo */
 .ruled-pad{
-  flex:1 0 3.48em;
+  position:relative;
+  z-index:42;
+  flex:1 0 3.7em;
   width:100%;
-  min-height:3.48em;
+  min-height:3.7em;
   margin-top:.32em;
-  padding:.18em .35em 0;
-  border:1px dashed rgba(72,125,215,.32);
-  border-radius:4px;
-  resize:none;
+  padding:.18em .4em;
+  border:1px dashed rgba(72,125,215,.36);
+  border-radius:5px;
+  resize:vertical;
   outline:none;
   font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size:.82em;
+  font-size:.86em;
   font-weight:500;
   line-height:1.74em;
   color:#1e3a8a;
-  background-color:rgba(255,255,255,.55);
+  background-color:rgba(255,255,255,.78);
   background-image:repeating-linear-gradient(
     180deg,
     transparent 0,
     transparent calc(1.74em - 1px),
-    rgba(72,125,215,.24) calc(1.74em - 1px),
-    rgba(72,125,215,.24) 1.74em
+    rgba(72,125,215,.25) calc(1.74em - 1px),
+    rgba(72,125,215,.25) 1.74em
   );
   background-origin:content-box;
   cursor:text;
   user-select:text;-webkit-user-select:text;
+  touch-action:manipulation;
   transition:background-color .16s ease, border-color .16s ease;
 }
 .ruled-pad:hover{
-  border-color:rgba(37,99,235,.48);
-  background-color:rgba(239,246,255,.65);
+  border-color:rgba(37,99,235,.55);
+  background-color:rgba(239,246,255,.85);
 }
 .ruled-pad:focus{
-  border:1px solid #2563eb;
-  background-color:rgba(254,249,195,.42);
-  box-shadow:0 0 0 2px rgba(37,99,235,.14);
+  border:1.5px solid #2563eb;
+  background-color:rgba(254,249,195,.55);
+  box-shadow:0 0 0 2px rgba(37,99,235,.18);
 }
 .ruled-pad::placeholder{
   color:#64748b;
   font-style:italic;
-  font-size:.92em;
+  font-size:.9em;
 }
 
 .ph{
@@ -187,7 +191,6 @@ body.night-reading .face{
 .ph-tag.css{background:#264de4}
 .ph-tag.js{background:#b88600}
 .ph-tag.pro{background:#1e2029}
-/* Títulos en negrita imprenta */
 .ph h2{
   font-family:"Arial Black","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   font-size:1.22em;
@@ -1615,9 +1618,14 @@ function toggleFav(idx, ev) {
 }
 
 function focusRuledPad(idx, ev) {
-  if (ev) ev.stopPropagation();
+  if (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
   const pad = document.getElementById('pad-' + idx);
-  if (pad) pad.focus();
+  if (pad) {
+    pad.focus({ preventScroll: false });
+  }
 }
 
 function saveRuledNote(idx, el) {
@@ -1677,9 +1685,10 @@ function renderPage(idx, side) {
   let bodyHtml = item.html;
   if (showFooter) {
     const ruledBlock =
-      '<textarea class="ruled-pad" id="pad-' + idx + '" data-note-idx="' + idx + '" ' +
+      '<textarea class="ruled-pad" id="pad-' + idx + '" data-note-idx="' + idx + '" rows="3" ' +
       'placeholder="✎ Escribí tus apuntes acá sobre los renglones..." spellcheck="true" ' +
-      'onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()" ' +
+      'onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" ' +
+      'ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()" ' +
       'oninput="saveRuledNote(' + idx + ', this)" onchange="saveRuledNote(' + idx + ', this)">' +
       escapeAttr(noteText) +
       '</textarea>';
@@ -1697,8 +1706,8 @@ function renderPage(idx, side) {
           '<span>HTML · CSS · JAVASCRIPT</span>' +
           '<span style="display:inline-flex;align-items:center;gap:5px">' +
             'HOJA ' + contentNum + ' / 48' +
-            '<button type="button" class="note-toggle-btn' + (hasNote ? ' has-note' : '') + '" data-idx="' + idx + '" onclick="focusRuledPad(' + idx + ', event)" title="Escribir en los renglones">✎</button>' +
-            '<button type="button" class="fav-btn' + (isFav ? ' active' : '') + '" onclick="toggleFav(' + idx + ', event)" title="Guardar en favoritas">' + (isFav ? '★' : '☆') + '</button>' +
+            '<button type="button" class="note-toggle-btn' + (hasNote ? ' has-note' : '') + '" data-idx="' + idx + '" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="focusRuledPad(' + idx + ', event)" title="Escribir en los renglones">✎</button>' +
+            '<button type="button" class="fav-btn' + (isFav ? ' active' : '') + '" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="toggleFav(' + idx + ', event)" title="Guardar en favoritas">' + (isFav ? '★' : '☆') + '</button>' +
           '</span>' +
         '</div>'
       : '') +
@@ -1740,6 +1749,9 @@ function clearShadows() {
 }
 
 function renderStatic() {
+  const active = document.activeElement;
+  const focusedId = (active && active.classList && active.classList.contains('ruled-pad')) ? active.id : null;
+
   if (isMobileFull) {
     pageLeft.innerHTML  = '';
     pageRight.innerHTML = renderPage(current, 'right');
@@ -1750,6 +1762,13 @@ function renderStatic() {
   syncNoteValues(book);
   attachCopy(book);
   updateProgress();
+
+  if (focusedId) {
+    const restored = document.getElementById(focusedId);
+    if (restored && document.activeElement !== restored) {
+      restored.focus({ preventScroll: true });
+    }
+  }
 }
 
 function goToPage(pageIdx) {
@@ -1917,8 +1936,16 @@ function endDrag() {
   }, 360);
 }
 
-document.getElementById('zoneNext').addEventListener('mousedown', function(e) { e.preventDefault(); startDrag('next', e.clientX); });
-document.getElementById('zonePrev').addEventListener('mousedown', function(e) { e.preventDefault(); startDrag('prev', e.clientX); });
+document.getElementById('zoneNext').addEventListener('mousedown', function(e) {
+  if (e.target && e.target.closest('textarea, input')) return;
+  e.preventDefault();
+  startDrag('next', e.clientX);
+});
+document.getElementById('zonePrev').addEventListener('mousedown', function(e) {
+  if (e.target && e.target.closest('textarea, input')) return;
+  e.preventDefault();
+  startDrag('prev', e.clientX);
+});
 window.addEventListener('mousemove', function(e) { if (dragState) moveDrag(e.clientX); });
 window.addEventListener('mouseup', function() { if (dragState) endDrag(); });
 
@@ -2028,7 +2055,10 @@ document.addEventListener('keydown', function (e) {
 
 let touchX = null;
 book.addEventListener('touchstart', function (e) {
-  if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable)) return;
+  if (e.target && e.target.closest('textarea, input, [contenteditable]')) {
+    touchX = null;
+    return;
+  }
   touchX = e.changedTouches[0].clientX;
 }, { passive: true });
 book.addEventListener('touchend', function (e) {
